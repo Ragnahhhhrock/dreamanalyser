@@ -42,3 +42,21 @@ speak.onclick = () => {
   u.onend = u.onerror = () => { speak.textContent = "▶ Read aloud"; };
   speak.textContent = "■ Stop"; speechSynthesis.speak(u);
 };
+
+// Dream counter: shown only once 10+ dreams have been analysed, animated on load
+(async () => {
+  try {
+    const { count } = await (await fetch("/api/count")).json();
+    if (!(count >= 10)) return;
+    $("counter").hidden = false;
+    const el = $("count"), fmt = new Intl.NumberFormat();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = fmt.format(count); return; }
+    const t0 = performance.now(), dur = 1500;
+    const tick = (t) => {
+      const p = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt.format(Math.round(count * e));
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  } catch {}
+})();

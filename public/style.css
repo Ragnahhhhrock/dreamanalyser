@@ -22,3 +22,5 @@ button{font:inherit;cursor:pointer;border:0;border-radius:14px;color:#e9ecff;min
 .badge{font-size:.75rem}
 @keyframes pulse{50%{opacity:.6}}
 :focus-visible{outline:2px solid #5eead4;outline-offset:2px}
+.counter{margin:-8px 0 16px;color:#a9b0ff;font-size:.9rem}.counter strong{color:#5eead4;font-variant-numeric:tabular-nums}
+.note a{color:inherit}

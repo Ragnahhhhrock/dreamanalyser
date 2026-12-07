@@ -18,9 +18,25 @@ function json(body, status = 200) {
   });
 }
 
+// Durable Object (SQLite-backed) holding the global count of dreams analysed.
+export class Counter {
+  constructor(state) { this.state = state; }
+  async fetch(request) {
+    let n = (await this.state.storage.get("n")) || 0;
+    if (new URL(request.url).pathname === "/inc") { n += 1; await this.state.storage.put("n", n); }
+    return new Response(String(n));
+  }
+}
+const counter = (env) => env.COUNTER.get(env.COUNTER.idFromName("global"));
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.hostname.startsWith("www.")) { url.hostname = url.hostname.slice(4); return Response.redirect(url.toString(), 301); }
+    if (url.pathname === "/api/count") {
+      const n = Number(await (await counter(env).fetch("https://do/get")).text());
+      return new Response(JSON.stringify({ count: n }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=60" } });
+    }
     if (url.pathname !== "/api/interpret") return env.ASSETS.fetch(request);
     if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
@@ -58,6 +74,7 @@ export default {
     if (!res.ok) return json({ error: "The interpreter is unavailable right now. Please try again." }, 502);
     const data = await res.json();
     const analysis = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
+    if (analysis) ctx.waitUntil(counter(env).fetch("https://do/inc"));
     return json({ analysis });
   },
 };

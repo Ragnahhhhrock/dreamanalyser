@@ -2,7 +2,21 @@ name = "dreamanalyser"
 main = "src/worker.js"
 compatibility_date = "2026-12-01"
 
+routes = [
+  { pattern = "dreamanalyser.com", custom_domain = true },
+  { pattern = "www.dreamanalyser.com", custom_domain = true },
+]
+
 [assets]
 directory = "./public"
 binding = "ASSETS"
-run_worker_first = ["/api/*"]
+run_worker_first = ["/api/*", "www.dreamanalyser.com/*"]
+not_found_handling = "404-page"
+
+[[durable_objects.bindings]]
+name = "COUNTER"
+class_name = "Counter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Counter"]

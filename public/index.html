@@ -13,6 +13,13 @@
 <meta property="og:image" content="https://dreamanalyser.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:site_name" content="Dream Analyser">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dream Analyser: speak or type your dream and discover what it might mean">
+<meta name="twitter:title" content="Dream Analyser">
+<meta name="twitter:description" content="Type or speak your dream and get an instant interpretation.">
+<meta name="twitter:image" content="https://dreamanalyser.com/og.png">
 <link rel="manifest" href="/site.webmanifest">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Dream Analyser","url":"https://dreamanalyser.com/","applicationCategory":"LifestyleApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <link rel="stylesheet" href="/style.css">
@@ -20,6 +27,7 @@
 <main>
 <h1>Dream Analyser</h1>
 <p class="tag">Tell me your dream.</p>
+<p id="counter" class="counter" hidden><strong id="count">0</strong> dreams analysed</p>
 <div class="card">
 <textarea id="dream" rows="6" maxlength="4000" placeholder="I was flying over a dark ocean..." aria-label="Your dream"></textarea>
 <div class="row">
@@ -33,7 +41,7 @@
 <div id="text"></div>
 <button id="speak" class="ghost">▶ Read aloud</button>
 </section>
-<p class="note">For reflection and entertainment only, not medical or psychological advice.</p>
+<p class="note">For reflection and entertainment only, not medical or psychological advice. <a href="/privacy.html">Privacy</a></p>
 <a class="coffee" href="https://buy.stripe.com/9B6cMX2TT3tPaFi0UcaAw00" target="_blank" rel="noopener">☕ Buy me a coffee · $5</a>
 <a class="badge" href="https://30products30days.com" target="_blank" rel="noopener">Part of 30 Products 30 Days</a>
 </main>
