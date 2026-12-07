@@ -26,15 +26,26 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-MCB9M3K9XC"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-MCB9M3K9XC");</script>
 </head><body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="top"><span class="logo">🌙 Dream Analyser</span><a href="#try" class="navbtn">Analyse a dream</a></header>
 <main>
-<h1>Dream Analyser</h1>
-<p class="tag">Tell me your dream.</p>
+<section class="hero">
+<p class="eyebrow">Free dream interpreter</p>
+<h1>What was your dream <span class="grad">trying to tell you?</span></h1>
+<p class="lead">Speak or type what you remember. Get a thoughtful interpretation in seconds, and have it read aloud.</p>
 <p id="counter" class="counter" hidden><strong id="count">0</strong> dreams analysed</p>
-<div class="card">
-<textarea id="dream" rows="6" maxlength="4000" placeholder="I was flying over a dark ocean..." aria-label="Your dream"></textarea>
+<div id="try" class="card main">
+<textarea id="dream" rows="5" maxlength="4000" placeholder="Last night I was flying over a dark ocean..." aria-label="Your dream"></textarea>
+<div class="chips" aria-label="Try an example"><span>Try:</span>
+<button class="chip" data-d="I was falling through the sky and woke up just before I hit the ground.">Falling</button>
+<button class="chip" data-d="My teeth were crumbling and falling out of my mouth in front of everyone.">Teeth falling out</button>
+<button class="chip" data-d="I was being chased through a dark forest by someone I couldn't see.">Being chased</button>
+<button class="chip" data-d="I was flying over a dark ocean, chased by a huge wave, but I was not scared.">Flying</button>
+</div>
 <div class="row">
 <button id="mic" class="icon" aria-label="Speak your dream" title="Speak your dream">🎤</button>
-<button id="go" class="primary">Interpret</button>
+<button id="go" class="primary">Interpret my dream</button>
 </div>
 <p id="err" role="alert"></p>
 </div>
@@ -50,8 +61,39 @@
 <p id="rthanks" hidden>Thanks for your feedback!</p>
 </div>
 </section>
+</section>
+
+<section class="steps reveal">
+<h2 class="sh">How it works</h2>
+<div class="grid3">
+<div class="tile"><b>1</b><h3>Tell your dream</h3><p>Type it, or tap the mic and just talk. Rough memories are fine.</p></div>
+<div class="tile"><b>2</b><h3>Get an interpretation</h3><p>Symbols, emotions and possible links to your waking life, in about 20 seconds.</p></div>
+<div class="tile"><b>3</b><h3>Listen or reflect</h3><p>Have it read aloud, then rate how true it felt.</p></div>
+</div>
+</section>
+
+<section class="symbols reveal">
+<h2 class="sh">Common dream themes</h2>
+<p class="sub">Tap one to start with it.</p>
+<div class="grid3">
+<button class="sym" data-d="I was flying high above a city at night."><span>🕊️</span><h3>Flying</h3><p>Freedom, perspective, rising above a problem.</p></button>
+<button class="sym" data-d="I was falling and couldn't stop."><span>🌀</span><h3>Falling</h3><p>Loss of control or fear of letting go.</p></button>
+<button class="sym" data-d="I was being chased and kept running."><span>🏃</span><h3>Being chased</h3><p>Something you are avoiding facing.</p></button>
+<button class="sym" data-d="My teeth fell out in a meeting."><span>🦷</span><h3>Teeth</h3><p>Worry about image, change or powerlessness.</p></button>
+<button class="sym" data-d="I was swimming in deep, clear water."><span>🌊</span><h3>Water</h3><p>Your emotions, calm or overwhelming.</p></button>
+<button class="sym" data-d="I was in my old house but the rooms were different."><span>🏚️</span><h3>Old houses</h3><p>Memory, identity and unfinished business.</p></button>
+</div>
+</section>
+
+<section class="faq reveal">
+<h2 class="sh">Good to know</h2>
+<details><summary>Is it free?</summary><p>Yes. If you enjoy it, you can buy me a coffee below.</p></details>
+<details><summary>Do you keep my dreams?</summary><p>No. Your dream is sent to an AI to write the interpretation and is not stored or linked to you.</p></details>
+<details><summary>Is this scientific?</summary><p>No. Dream meanings are subjective. Use it for reflection and fun, not medical or psychological advice.</p></details>
+</section>
+
 <p class="note">For reflection and entertainment only, not medical or psychological advice. <a href="/privacy.html">Privacy</a></p>
-<a class="coffee" href="https://buy.stripe.com/9B6cMX2TT3tPaFi0UcaAw00" target="_blank" rel="noopener">☕ Buy me a coffee · $5</a>
+<a class="coffee" href="https://buy.stripe.com/9B6cMX2TT3tPaFi0UcaAw00" target="_blank" rel="noopener">☕ Enjoying it? Buy me a coffee · $5</a>
 <a class="badge" href="https://30products30days.com" target="_blank" rel="noopener">Part of 30 Products 30 Days</a>
 </main>
 <script src="/app.js"></script>

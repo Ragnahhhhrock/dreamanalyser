@@ -71,3 +71,21 @@ $("rsend").onclick = () => {
   track("interpretation_rating", { value: Number($("rating").value) });
   $("rsend").hidden = true; $("rthanks").hidden = false;
 };
+
+// Example chips and theme cards fill the dream box
+document.querySelectorAll("[data-d]").forEach((b) => b.addEventListener("click", () => {
+  dream.value = b.dataset.d; dream.focus();
+  $("try").scrollIntoView({ behavior: "smooth", block: "center" });
+  track("example_selected", { label: b.textContent.trim().slice(0, 30) });
+}));
+// Scroll reveal
+const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 }) : null;
+document.querySelectorAll(".reveal").forEach((el) => io ? io.observe(el) : el.classList.add("in"));
+// Starfield
+(() => {
+  const c = $("stars"), x = c.getContext("2d"); let w, h, st = [];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const size = () => { w = c.width = innerWidth; h = c.height = innerHeight; st = Array.from({ length: Math.round(w * h / 9000) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.4 + .3, p: Math.random() * 6.3 })); };
+  const draw = (t) => { x.clearRect(0, 0, w, h); for (const s of st) { x.globalAlpha = .35 + .65 * Math.abs(Math.sin(s.p + t / 1600)); x.fillStyle = "#fff"; x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.3); x.fill(); } if (!calm) requestAnimationFrame(draw); };
+  addEventListener("resize", size); size(); requestAnimationFrame(draw);
+})();
