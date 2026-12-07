@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dream Analyser directions</title>
+<meta name="claude:search" content="Three mobile-first homepage mockups for Dream Analyser, an app where you type or speak a dream and hear an interpretation read aloud. Deliberately avoids the usual purple night-sky look. Tabs switch between Dream Ink (ink green with a vermilion waveform), Dawn (tomato red with a giant sun) and Deep Sea (teal depth gauge).">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=Instrument+Sans:wght@400;500;700&family=Young+Serif&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: three confident, non-purple identities for a product everyone paints as a night sky
+   IDEA: A = a voice memo of your dream (waveform); B = a printed sunrise poster; C = a depth gauge you descend
+   PICTURE: A animated waveform bars; B concentric sun rings; C layered wave bands with depth ticks
+   COLOUR and TYPE: A ink green/vermilion/bone, Syne; B tomato/cream/black, Young Serif; C deep teal/seafoam/coral, Space Grotesk
+   LAYOUT: single column on phones; sections go two or three up from 760px; sticky tab bar flips between directions */
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{font:16px/1.55 'Instrument Sans',system-ui,sans-serif;overflow-x:clip;background:#111}
+a{color:inherit}button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.tabs{position:sticky;top:0;z-index:50;display:flex;gap:6px;padding:8px;background:#111;overflow-x:auto}
+.tabs a{flex:none;color:#ddd;text-decoration:none;padding:10px 14px;border-radius:999px;font-size:14px;min-height:44px;display:flex;align-items:center}
+.tabs a[aria-current=true]{background:#fff;color:#111;font-weight:700}
+.v{display:none}.v.on{display:block}
+.w{max-width:1040px;margin:0 auto;padding:0 max(5vw,18px)}
+.g{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.g.t{grid-template-columns:repeat(3,minmax(0,1fr))}}
+nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0}
+.logo{font-size:20px;white-space:nowrap}.a .logo{font-size:16px}
+textarea{width:100%;font:inherit;font-size:17px;resize:vertical;min-height:110px;border:0;outline:none;background:transparent;color:inherit}
+.row{display:flex;gap:10px;margin-top:10px}
+.row button{min-height:52px;border:0}
+.mic{width:56px;border-radius:14px}.mic.on{animation:pl 1s infinite}@keyframes pl{50%{opacity:.5}}
+.go{flex:1;font-weight:700;border-radius:14px;font-size:17px}
+.res{display:none;margin-top:16px}.res.on{display:block}
+.res h3{margin:0 0 6px;font-size:24px}
+.listen{min-height:44px;padding:8px 16px;border-radius:999px;background:none;border:2px solid currentColor;color:inherit;font-weight:700}
+section{padding:52px 0 0}
+h1{line-height:1;margin:0 0 14px;text-wrap:balance}
+h2{line-height:1.02;margin:0 0 18px;text-wrap:balance;font-size:clamp(32px,7vw,48px)}
+details{border-bottom:1px solid;border-color:inherit;padding:4px 0}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+details p{margin:0 0 12px}
+.themes{display:flex;flex-wrap:wrap;gap:8px}.themes span{padding:8px 14px;border-radius:999px;font-weight:600}
+.cof{display:block;text-decoration:none;font-weight:700;padding:18px;text-align:center;border-radius:16px}
+footer{padding:44px 0 32px;font-size:13px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.badge{padding:6px 12px;border-radius:999px;text-decoration:none;font-weight:700}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* A · Dream Ink */
+.a{background:#0b1f1a;color:#ece6d6;--ln:#24433a}
+.a .logo,.a h1,.a h2,.a h3,.a .big{font-family:Syne,sans-serif;font-weight:800;letter-spacing:-.02em}
+.a h1{font-size:clamp(44px,12vw,92px)}
+.a h1 em{font-style:normal;color:#ff5a36}
+.a .lead{font-size:18px;color:#b9c7bd;max-width:520px}
+.a .pill{background:#ff5a36;color:#0b1f1a;font-weight:700;text-decoration:none;padding:10px 16px;border-radius:999px}
+.wave{display:flex;align-items:center;gap:3px;height:150px;margin:22px 0}
+.wave i{flex:1;background:#ff5a36;border-radius:3px;height:var(--h);animation:wv 1.4s ease-in-out infinite alternate;animation-delay:var(--d)}
+@keyframes wv{to{transform:scaleY(.25)}}
+.a .box{background:#12302a;border:2px solid #ece6d6;border-radius:20px;padding:16px;box-shadow:6px 6px 0 #ff5a36}
+.a .mic{background:#24433a;color:#ece6d6}.a .go{background:#ece6d6;color:#0b1f1a}
+.a .res{border-top:2px dashed #ff5a36;padding-top:14px}
+.a h2{color:#ece6d6}
+.a .stp{border:2px solid var(--ln);border-radius:18px;padding:18px;background:#0f2a24}
+.a .stp b{display:block;color:#ff5a36;font-family:Syne;font-size:22px}
+.a .themes span{border:2px solid #ece6d6}.a .themes span:nth-child(odd){background:#ece6d6;color:#0b1f1a}
+.a details{border-color:var(--ln)}.a details p{color:#b9c7bd}
+.a .cof{background:#ff5a36;color:#0b1f1a;font-family:Syne;font-weight:800;font-size:20px}
+.a .badge{border:2px solid #ece6d6}
+
+/* B · Dawn */
+.b{background:#e8452c;color:#1a0f0a}
+.b .logo,.b h1,.b h2,.b h3,.b .big{font-family:'Young Serif',serif;font-weight:400}
+.b h1{font-size:clamp(46px,12vw,92px);letter-spacing:-.02em;color:#fff4e0}
+.b .lead{font-size:19px;max-width:520px}
+.b .pill{background:#1a0f0a;color:#fff4e0;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:999px}
+.sun{width:min(86vw,400px);aspect-ratio:2/1;margin:14px auto 0;border-radius:999px 999px 0 0;border-bottom:0!important;background-position:50% 100%;background:repeating-radial-gradient(circle at 50% 100%,#fff4e0 0 18px,#ffb627 18px 36px,#e8452c 36px 54px);border:4px solid #1a0f0a;animation:rise 4s ease-out both}
+@keyframes rise{from{transform:translateY(40px);opacity:.3}}
+.b .box{background:#fff4e0;border:3px solid #1a0f0a;border-radius:6px;padding:16px;box-shadow:8px 8px 0 #1a0f0a;margin-top:0;position:relative}
+.b .mic{background:#ffb627;color:#1a0f0a;border:3px solid #1a0f0a!important}.b .go{background:#1a0f0a;color:#fff4e0}
+.b .res{border-top:3px solid #1a0f0a;padding-top:12px}
+.b .band{background:#fff4e0;margin-top:56px;padding-bottom:52px}.b .band section:first-child{padding-top:44px}
+.b .stp{border:3px solid #1a0f0a;padding:18px;background:#fff4e0;border-radius:6px}
+.b .stp b{display:block;font-family:'Young Serif';font-size:22px;color:#e8452c}
+.b .themes span{background:#ffb627;border:3px solid #1a0f0a}.b .themes span:nth-child(3n){background:#e8452c;color:#fff4e0}
+.b details{border-color:#1a0f0a33}
+.b .cof{background:#1a0f0a;color:#fff4e0;font-family:'Young Serif';font-weight:400;font-size:20px}
+.b .badge{border:3px solid #1a0f0a}
+.b .band footer{color:#1a0f0a}.b .band .badge{border-color:#1a0f0a}
+
+/* C · Deep Sea */
+.c{background:#06323a;color:#dffbf2;font-family:'Space Grotesk',sans-serif}
+.c .logo,.c h1,.c h2,.c h3{font-family:'Space Grotesk';font-weight:700;letter-spacing:-.03em}
+.c h1{font-size:clamp(42px,11vw,84px)}
+.c h1 em{font-style:normal;color:#ff7a59}
+.c .lead{font-size:18px;color:#a8e5d6;max-width:520px}
+.c .pill{background:#7ff0c8;color:#06323a;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:8px}
+.sea{position:relative;margin:22px 0;height:240px;border-radius:20px;overflow:hidden;background:linear-gradient(#0e6b73,#06323a 55%,#021c21)}
+.sea i{position:absolute;left:-10%;right:-10%;height:90px;border-radius:50%;background:var(--c);top:var(--t);opacity:.85;animation:sw 7s ease-in-out infinite alternate;animation-delay:var(--d)}
+@keyframes sw{to{transform:translateX(5%)}}
+.sea b{position:absolute;right:12px;font-size:12px;color:#7ff0c8;border-top:1px solid #7ff0c855;padding-top:2px;z-index:2}
+.c .box{background:#021c21;border:1px solid #7ff0c8;border-radius:16px;padding:16px}
+.c .mic{background:#0e6b73;color:#dffbf2}.c .go{background:#7ff0c8;color:#06323a;border-radius:10px}
+.c .res{border-top:1px solid #7ff0c855;padding-top:14px}
+.c .stp{border-left:4px solid #ff7a59;padding:6px 0 6px 16px}
+.c .stp b{display:block;color:#7ff0c8;font-size:12px;font-weight:500}
+.c .stp strong{font-size:20px;display:block}
+.c .themes span{background:#0e6b73}.c .themes span:nth-child(3n){background:#7ff0c8;color:#06323a}
+.c details{border-color:#7ff0c844}.c details p{color:#a8e5d6}
+.c .cof{background:#ff7a59;color:#06323a;font-size:20px;border-radius:10px}
+.c .badge{border:1px solid #7ff0c8}
+</style></head><body>
+<div class="tabs"><a href="#ink" data-v="ink">A · Dream Ink</a><a href="#dawn" data-v="dawn">B · Dawn</a><a href="#sea" data-v="sea">C · Deep Sea</a></div>
+<div id="root"></div>
+<script>{
+const faq=[['Is it free?','Yes. If it helps you, a $5 coffee keeps it going. Nothing is locked.'],['Do you keep my dreams?','No. Your dream is used to write the interpretation and is not saved.'],['Is this a diagnosis?','No. It offers possible meanings to think about, not medical advice.'],['Can I speak instead of typing?','Yes. Tap the mic, then tap Listen to hear the reading aloud.']];
+const themes=['Falling','Being chased','Teeth falling out','Flying','Water','Exams','Lost houses','Old friends'];
+const steps=[['Say it','Speak or type the dream while it is fresh.'],['Read it','Symbols, feelings and links to your waking life.'],['Hear it','Your phone reads the interpretation aloud.']];
+const COF='https://buy.stripe.com/9B6cMX2TT3tPaFi0UcaAw00';
+const bars=Array.from({length:34},(_,i)=>`<i style="--h:${20+Math.abs(Math.sin(i*1.3)*80+Math.cos(i*.7)*20)|0}%;--d:${(i%9)*-.15}s"></i>`).join('');
+const sea=[['#1a8f8a','8px','0s'],['#0e6b73','52px','-2s'],['#0a4f58','98px','-4s'],['#06323a','146px','-1s'],['#021c21','190px','-3s']].map(([c,t,d])=>`<i style="--c:${c};--t:${t};--d:${d}"></i>`).join('')+['surface','10 m','30 m','dream'].map((t,i)=>`<b style="top:${[10,70,130,190][i]}px">${t}</b>`).join('');
+const box=(ph,go)=>`<textarea aria-label="Describe your dream" placeholder="${ph}"></textarea><div class="row"><button class="mic" aria-label="Speak your dream">Mic</button><button class="go">${go}</button></div><div class="res"><h3>Falling, then landing softly</h3><p>Falling often shows up when something feels out of your control. Landing safely may hint that you are more ready for it than you think.</p><button class="listen">Listen</button></div>`;
+const how=k=>`<section><h2>How it works</h2><div class="g t">${steps.map((s,i)=>k==='c'?`<div class="stp"><b>${(i+1)*10} m down</b><strong>${s[0]}</strong>${s[1]}</div>`:`<div class="stp"><b>${s[0]}</b>${s[1]}</div>`).join('')}</div></section>`;
+const th=`<section><h2>Dreams people bring</h2><div class="themes">${themes.map(t=>`<span>${t}</span>`).join('')}</div></section>`;
+const fq=`<section><h2>Questions</h2>${faq.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('')}</section>`;
+const cof=`<section><a class="cof" href="${COF}">Buy me a $5 coffee</a></section>`;
+const ft=`<footer><a class="badge" href="#">30 Products 30 Days</a><span>© 2026 dreamanalyser.com</span></footer>`;
+const head=`<nav><span class="logo">Dream Analyser</span><a class="pill" href="#try">Try it free</a></nav>`;
+const html={
+ink:`<div class="v a" id="v-ink"><div class="w">${head}<div id="try" style="padding-top:20px"><h1>Say your dream <em>out loud.</em></h1><p class="lead">Speak it or type it. Get an interpretation in seconds, then hear it read back to you.</p><div class="wave" aria-hidden="true">${bars}</div><div class="box">${box('Last night I was in my old school…','Interpret it')}</div></div>${how('a')}${th}${fq}${cof}${ft}</div></div>`,
+dawn:`<div class="v b" id="v-dawn"><div class="w">${head}<div id="try"><h1>Wake up. Write it down. <br>Work it out.</h1><p class="lead">Dream Analyser reads your dream like a sunrise: a first look at what it might mean.</p><div class="sun" aria-hidden="true"></div><div class="box">${box('I was swimming in my grandmother’s kitchen…','Interpret it')}</div></div></div><div class="band"><div class="w">${how('b')}${th}${fq}${cof}${ft}</div></div></div>`,
+sea:`<div class="v c" id="v-sea"><div class="w">${head}<div id="try"><h1>Go <em>deeper</em> into last night.</h1><p class="lead">Describe your dream and sink beneath the surface of what it means. Hear it read aloud.</p><div class="sea" aria-hidden="true">${sea}</div><div class="box">${box('I was underwater but could breathe…','Dive in')}</div></div>${how('c')}${th}${fq}${cof}${ft}</div></div>`};
+document.getElementById('root').innerHTML=html.ink+html.dawn+html.sea;
+const V=['ink','dawn','sea'];
+const show=()=>{const h=location.hash.slice(1),v=V.includes(h)?h:'ink';V.forEach(n=>document.getElementById('v-'+n).classList.toggle('on',n===v));document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v))};
+addEventListener('hashchange',()=>{show();scrollTo(0,0)});show();
+document.querySelectorAll('.v').forEach(v=>{const r=v.querySelector('.res'),t=v.querySelector('textarea');
+v.querySelector('.go').addEventListener('click',()=>{r.classList.add('on');r.scrollIntoView({behavior:'smooth',block:'nearest'})});
+v.querySelector('.mic').addEventListener('click',e=>e.currentTarget.classList.toggle('on'));
+v.querySelector('.listen').addEventListener('click',()=>{try{const u=new SpeechSynthesisUtterance(r.querySelector('p').textContent);speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}});
+v.querySelectorAll('a.pill').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();t.focus();t.scrollIntoView({behavior:'smooth',block:'center'})}))});
+}</script></body></html>
