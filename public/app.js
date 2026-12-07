@@ -3,28 +3,85 @@ const track = (name, params) => { try { window.gtag && gtag("event", name, param
 const dream = $("dream"), err = $("err"), go = $("go"), mic = $("mic"), speak = $("speak");
 
 // Voice input
+// Desktop/Android: live browser speech recognition. iOS (every iOS browser is WebKit, and
+// Chrome/Firefox there block speech recognition) or browsers without it: record audio with
+// MediaRecorder and transcribe on the server.
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const CAN_REC = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+const DICTATE = IOS ? "Voice input isn't available in this browser. Tap the text box and use the mic on your keyboard to dictate instead."
+  : "Voice input isn't available in this browser. You can type your dream, or use your keyboard's dictation.";
+const BLOCKED = IOS ? "Microphone access was blocked. Allow it in Settings for this browser, or use the mic on your keyboard to dictate."
+  : "Microphone access was blocked. Allow it in your browser settings, or type instead.";
 let usedVoice = false, rec = null, listening = false, base = "";
-if (!SR) { mic.hidden = true; } else {
-  rec = new SR(); rec.continuous = true; rec.interimResults = true; rec.lang = navigator.language || "en-US";
-  rec.onresult = (e) => {
-    usedVoice = true;
-    let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
-    dream.value = (base ? base + " " : "") + t;
+let mode = SR && !IOS ? "sr" : CAN_REC ? "rec" : SR ? "sr" : null;
+let mr = null, chunks = [], stream = null, stopTimer = null;
+const setOn = (on) => { listening = on; mic.classList.toggle("on", on); mic.setAttribute("aria-pressed", on); };
+const addText = (t) => { t = (t || "").trim(); if (t) dream.value = (base ? base + " " : "") + t; };
+
+function startSR() {
+  rec = new SR(); rec.continuous = !IOS; rec.interimResults = true; rec.lang = navigator.language || "en-US";
+  rec.onresult = (e) => { usedVoice = true; let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; addText(t); };
+  rec.onend = () => setOn(false);
+  rec.onerror = (e) => {
+    setOn(false);
+    if (e.error === "no-speech" || e.error === "aborted") return;
+    track("voice_input_error", { error: e.error || "unknown", mode: "sr" });
+    if ((e.error === "service-not-allowed" || e.error === "network") && CAN_REC) { mode = "rec"; startRec(); return; }
+    err.textContent = e.error === "not-allowed" ? BLOCKED : DICTATE;
   };
-  rec.onend = () => { listening = false; mic.classList.remove("on"); };
-  rec.onerror = () => { err.textContent = "Couldn't access the microphone. You can type instead."; };
-  mic.onclick = () => {
-    if (listening) { rec.stop(); return; }
-    base = dream.value.trim(); err.textContent = "";
-    try { rec.start(); listening = true; mic.classList.add("on"); track("voice_input_used"); } catch {}
-  };
+  try { rec.start(); setOn(true); track("voice_input_used", { mode: "sr" }); } catch { setOn(false); }
 }
+
+async function startRec() {
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) {
+    track("voice_input_error", { error: (e && e.name) || "unknown", mode: "rec" });
+    err.textContent = e && e.name === "NotAllowedError" ? BLOCKED : DICTATE;
+    return;
+  }
+  chunks = []; mr = new MediaRecorder(stream);
+  mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+  mr.onstop = transcribe;
+  mr.start(); setOn(true); mic.textContent = "Stop"; err.textContent = "Listening... tap Stop when you're done.";
+  stopTimer = setTimeout(stopRec, 120000);
+  track("voice_input_used", { mode: "rec" });
+}
+function stopRec() {
+  clearTimeout(stopTimer);
+  if (mr && mr.state !== "inactive") mr.stop();
+  if (stream) stream.getTracks().forEach((t) => t.stop());
+}
+
+async function transcribe() {
+  setOn(false); mic.textContent = "Mic";
+  const blob = new Blob(chunks, { type: (mr && mr.mimeType) || "audio/mp4" });
+  if (blob.size < 1000) { err.textContent = ""; return; }
+  err.textContent = "Transcribing..."; mic.disabled = true;
+  try {
+    const r = await fetch("/api/transcribe", { method: "POST", headers: { "content-type": blob.type }, body: blob });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    if (!d.text) throw new Error("I couldn't hear anything. Try again, or type your dream.");
+    usedVoice = true; addText(d.text); err.textContent = "";
+  } catch (e) {
+    track("voice_input_error", { error: "transcribe_failed", mode: "rec" });
+    err.textContent = (e && e.message) || DICTATE;
+  }
+  mic.disabled = false;
+}
+
+if (!mode) mic.hidden = true;
+mic.onclick = () => {
+  if (listening) { mode === "rec" ? stopRec() : rec && rec.stop(); return; }
+  base = dream.value.trim(); err.textContent = "";
+  mode === "rec" ? startRec() : startSR();
+};
 
 // Interpret
 go.onclick = async () => {
   err.textContent = ""; speechSynthesis.cancel();
-  if (listening) rec.stop();
+  if (listening) mode === "rec" ? stopRec() : rec && rec.stop();
   go.disabled = true; go.textContent = "Interpreting...";
   try {
     const r = await fetch("/api/interpret", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ dream: dream.value }) });

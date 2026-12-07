@@ -1,5 +1,6 @@
 // Dream Analyser Worker: POST /api/interpret { dream: string } -> { analysis: string }
 // Secret: ANTHROPIC_API_KEY (wrangler secret put ANTHROPIC_API_KEY)
+//        POST /api/transcribe <audio bytes> -> { text } (Workers AI binding AI)
 const MODEL = "claude-sonnet-5-5";
 const MAX_CHARS = 4000;
 const LIMIT_PER_MIN = 5;
@@ -16,6 +17,30 @@ function json(body, status = 200) {
     status,
     headers: { "content-type": "application/json", "cache-control": "no-store" },
   });
+}
+
+// Voice fallback for iOS and browsers without speech recognition: audio in, text out (Workers AI Whisper).
+const MAX_AUDIO = 4 * 1024 * 1024; // ~2 min of compressed audio
+const recHits = new Map();
+async function transcribe(request, env) {
+  if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  const now = Date.now();
+  const recent = (recHits.get(ip) || []).filter((t) => now - t < 60000);
+  if (recent.length >= 6) return json({ error: "Too many requests. Please wait a minute." }, 429);
+  recent.push(now); recHits.set(ip, recent);
+  const buf = new Uint8Array(await request.arrayBuffer());
+  if (buf.length < 1000) return json({ text: "" });
+  if (buf.length > MAX_AUDIO) return json({ error: "That recording is too long. Please keep it under two minutes." }, 413);
+  let bin = "";
+  for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+  try {
+    const out = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: btoa(bin) });
+    return json({ text: ((out && out.text) || "").trim() });
+  } catch (e) {
+    console.log("transcribe failed", e && e.message);
+    return json({ error: "Couldn't transcribe that. Tap the text box and use your keyboard's mic to dictate instead." }, 502);
+  }
 }
 
 // Durable Object (SQLite-backed) holding the global count of dreams analysed.
@@ -37,6 +62,7 @@ export default {
       const n = Number(await (await counter(env).fetch("https://do/get")).text());
       return new Response(JSON.stringify({ count: n }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=60" } });
     }
+    if (url.pathname === "/api/transcribe") return transcribe(request, env);
     if (url.pathname !== "/api/interpret") return env.ASSETS.fetch(request);
     if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
 

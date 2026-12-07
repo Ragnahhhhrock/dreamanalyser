@@ -20,3 +20,6 @@ class_name = "Counter"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Counter"]
+
+[ai]
+binding = "AI"
