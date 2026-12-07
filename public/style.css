@@ -62,3 +62,20 @@ h1 .cur::after{content:"";position:absolute;left:.04em;bottom:-.06em;width:.07em
 .demo figcaption{font-size:.9rem;font-weight:700;margin-top:14px}
 @keyframes pulse{50%{opacity:.6}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* desktop parallax sunrise: JS adds .px and sets --sr (sun rise 0..1) and --y (scrollY px). Mobile and reduced motion keep the static sun. */
+.sky{display:none}
+@media(min-width:960px) and (prefers-reduced-motion:no-preference){
+.px .top{position:relative;isolation:isolate;overflow:clip}
+.px .top>.w{position:relative;z-index:1}
+.px .sky{display:block;position:absolute;inset:0;z-index:0;pointer-events:none}
+.px .sky i{position:absolute;display:block;will-change:transform}
+.px .ring{left:50%;top:880px;width:1500px;height:1500px;margin-left:-750px;border-radius:50%;background:repeating-radial-gradient(circle,#ffb62724 0 40px,transparent 40px 80px);transform:translate3d(0,calc(var(--y,0px)*.35),0)}
+.px .cl{height:30px;border-radius:999px;background:var(--c);border:3px solid var(--i);box-shadow:6px 6px 0 var(--i)}
+.px .c1{width:200px;left:-60px;top:640px;transform:translate3d(0,calc(var(--y,0px)*.5),0)}
+.px .c2{width:150px;right:-40px;top:780px;transform:translate3d(0,calc(var(--y,0px)*.25),0)}
+.px .c3{width:240px;right:-90px;top:1120px;transform:translate3d(0,calc(var(--y,0px)*.1),0)}
+.px .c4{width:170px;left:-50px;top:1240px;transform:translate3d(0,calc(var(--y,0px)*.15),0)}
+.px .sun{animation:none;border:0;border-radius:0;background:none;position:relative;overflow:hidden}
+.px .sun::before{content:"";position:absolute;inset:0;border-radius:999px 999px 0 0;border:4px solid var(--i);border-bottom:0;background:repeating-radial-gradient(circle at 50% 100%,var(--c) 0 18px,var(--s) 18px 36px,var(--t) 36px 54px);transform:translate3d(0,calc((1 - var(--sr,1))*100%),0) rotate(calc((1 - var(--sr,1))*-12deg));transform-origin:50% 100%;will-change:transform}
+}
