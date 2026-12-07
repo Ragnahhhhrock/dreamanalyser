@@ -80,7 +80,7 @@ mic.onclick = () => {
 
 // Interpret
 go.onclick = async () => {
-  err.textContent = ""; speechSynthesis.cancel();
+  err.textContent = ""; stopRead();
   if (listening) mode === "rec" ? stopRec() : rec && rec.stop();
   go.disabled = true; go.textContent = "Interpreting...";
   try {
@@ -95,13 +95,68 @@ go.onclick = async () => {
   go.disabled = false; go.textContent = "Interpret";
 };
 
-// Read aloud
+// Read aloud with a word-by-word highlight and equaliser bars on the button.
+// Mobile fixes: iOS/Android often never fire "boundary" events, so a timer estimates word
+// timing per sentence; Android Chrome cuts off long utterances, so text is spoken a sentence at a time.
 if (!("speechSynthesis" in window)) speak.hidden = true;
+const LABEL = "▶ Read aloud";
+let ra = null; // current read-aloud run
+const stopRead = () => {
+  if (ra) { ra.dead = true; clearTimeout(ra.timer); ra = null; }
+  speechSynthesis.cancel();
+  $("text").querySelectorAll(".rw.on").forEach(w => w.classList.remove("on"));
+  $("text").classList.remove("reading");
+  speak.classList.remove("talking"); speak.textContent = LABEL;
+};
 speak.onclick = () => {
-  if (speechSynthesis.speaking) { speechSynthesis.cancel(); speak.textContent = "▶ Read aloud"; return; }
-  const u = new SpeechSynthesisUtterance($("text").textContent);
-  u.onend = u.onerror = () => { speak.textContent = "▶ Read aloud"; };
-  speak.textContent = "■ Stop"; speechSynthesis.speak(u); track("read_aloud_used");
+  if (ra) { stopRead(); return; }
+  const box = $("text"), text = box.textContent;
+  // Wrap words in spans (text content unchanged), remembering each word's char offset.
+  const parts = text.split(/(\s+)/); let off = 0; const words = [];
+  box.textContent = "";
+  for (const p of parts) {
+    if (p && !/^\s+$/.test(p)) { const w = document.createElement("span"); w.className = "rw"; w.textContent = p; box.append(w); words.push({ el: w, at: off, len: p.length }); }
+    else if (p) box.append(p);
+    off += p.length;
+  }
+  // Sentence chunks: [start, end) char offsets.
+  const chunks = []; const re = /[^.!?\n]+[.!?]*["')\]]*\s*/g; let m;
+  while ((m = re.exec(text))) if (m[0].trim()) chunks.push([m.index, m.index + m[0].length]);
+  if (!chunks.length) return;
+  const run = ra = { dead: false, timer: 0, cur: null };
+  const mark = (w) => { if (run.cur) run.cur.el.classList.remove("on"); run.cur = w; if (w) { w.el.classList.add("on"); } };
+  const wordAt = (i) => { for (let k = words.length - 1; k >= 0; k--) if (words[k].at <= i) return words[k]; return null; };
+  speechSynthesis.cancel(); // clears a stuck queue on iOS/Android
+  box.classList.add("reading");
+  speak.innerHTML = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>■ Stop';
+  speak.classList.add("talking");
+  const say = (ci) => {
+    if (run.dead) return;
+    if (ci >= chunks.length) { stopRead(); return; }
+    const [a, b] = chunks[ci], cw = words.filter(w => w.at >= a && w.at < b);
+    const u = new SpeechSynthesisUtterance(text.slice(a, b));
+    let gotBoundary = false;
+    u.onboundary = (e) => {
+      if (run.dead || (e.name && e.name !== "word")) return;
+      gotBoundary = true; clearTimeout(run.timer); mark(wordAt(a + e.charIndex));
+    };
+    u.onstart = () => {
+      if (run.dead) return;
+      mark(cw[0]);
+      // Fallback: about 170 wpm, longer words take longer, small pause after punctuation.
+      let k = 0;
+      const next = () => {
+        if (run.dead || gotBoundary || ++k >= cw.length) return;
+        mark(cw[k]); run.timer = setTimeout(next, dur(cw[k]));
+      };
+      const dur = (w) => 140 + w.len * 45 + (/[,;:]$/.test(w.el.textContent) ? 180 : 0);
+      run.timer = setTimeout(next, dur(cw[0]));
+    };
+    u.onend = () => { clearTimeout(run.timer); say(ci + 1); };
+    u.onerror = (e) => { if (e.error !== "interrupted" && e.error !== "canceled") stopRead(); };
+    speechSynthesis.speak(u);
+  };
+  say(0); track("read_aloud_used");
 };
 
 // Dream counter: shown only once 10+ dreams have been analysed, counts up on load.
