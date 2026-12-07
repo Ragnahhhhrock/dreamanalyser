@@ -23,6 +23,8 @@
 <link rel="manifest" href="/site.webmanifest">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Dream Analyser","url":"https://dreamanalyser.com/","applicationCategory":"LifestyleApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <link rel="stylesheet" href="/style.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-MCB9M3K9XC"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-MCB9M3K9XC");</script>
 </head><body>
 <main>
 <h1>Dream Analyser</h1>
@@ -40,6 +42,13 @@
 <h2>What it may mean</h2>
 <div id="text"></div>
 <button id="speak" class="ghost">▶ Read aloud</button>
+<div class="rate">
+<label for="rating">How accurate does this feel? <strong id="rv">5</strong>/10</label>
+<input id="rating" type="range" min="1" max="10" value="5" step="1">
+<div class="scale"><span>1 Completely inaccurate</span><span>10 Highly accurate</span></div>
+<button id="rsend" class="ghost">Send rating</button>
+<p id="rthanks" hidden>Thanks for your feedback!</p>
+</div>
 </section>
 <p class="note">For reflection and entertainment only, not medical or psychological advice. <a href="/privacy.html">Privacy</a></p>
 <a class="coffee" href="https://buy.stripe.com/9B6cMX2TT3tPaFi0UcaAw00" target="_blank" rel="noopener">☕ Buy me a coffee · $5</a>

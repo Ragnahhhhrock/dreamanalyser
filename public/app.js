@@ -1,12 +1,14 @@
 const $ = (id) => document.getElementById(id);
+const track = (name, params) => { try { window.gtag && gtag("event", name, params || {}); } catch {} };
 const dream = $("dream"), err = $("err"), go = $("go"), mic = $("mic"), speak = $("speak");
 
 // Voice input
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null, listening = false, base = "";
+let usedVoice = false, rec = null, listening = false, base = "";
 if (!SR) { mic.hidden = true; } else {
   rec = new SR(); rec.continuous = true; rec.interimResults = true; rec.lang = navigator.language || "en-US";
   rec.onresult = (e) => {
+    usedVoice = true;
     let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
     dream.value = (base ? base + " " : "") + t;
   };
@@ -15,7 +17,7 @@ if (!SR) { mic.hidden = true; } else {
   mic.onclick = () => {
     if (listening) { rec.stop(); return; }
     base = dream.value.trim(); err.textContent = "";
-    try { rec.start(); listening = true; mic.classList.add("on"); } catch {}
+    try { rec.start(); listening = true; mic.classList.add("on"); track("voice_input_used"); } catch {}
   };
 }
 
@@ -29,6 +31,8 @@ go.onclick = async () => {
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || "Something went wrong.");
     $("text").textContent = d.analysis; $("result").hidden = false;
+    $("rthanks").hidden = true; $("rsend").hidden = false; $("rating").value = 5; $("rv").textContent = 5;
+    track("dream_interpreted", { used_voice_input: usedVoice });
     $("result").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (e) { err.textContent = e.message; }
   go.disabled = false; go.textContent = "Interpret";
@@ -40,7 +44,7 @@ speak.onclick = () => {
   if (speechSynthesis.speaking) { speechSynthesis.cancel(); speak.textContent = "▶ Read aloud"; return; }
   const u = new SpeechSynthesisUtterance($("text").textContent);
   u.onend = u.onerror = () => { speak.textContent = "▶ Read aloud"; };
-  speak.textContent = "■ Stop"; speechSynthesis.speak(u);
+  speak.textContent = "■ Stop"; speechSynthesis.speak(u); track("read_aloud_used");
 };
 
 // Dream counter: shown only once 10+ dreams have been analysed, animated on load
@@ -60,3 +64,10 @@ speak.onclick = () => {
     requestAnimationFrame(tick);
   } catch {}
 })();
+
+// Accuracy rating (1-10)
+$("rating").oninput = () => { $("rv").textContent = $("rating").value; };
+$("rsend").onclick = () => {
+  track("interpretation_rating", { value: Number($("rating").value) });
+  $("rsend").hidden = true; $("rthanks").hidden = false;
+};
