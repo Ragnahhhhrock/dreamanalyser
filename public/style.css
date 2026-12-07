@@ -46,6 +46,16 @@ button{font:inherit;cursor:pointer;border:0;min-height:52px;border-radius:14px}
 .primary:disabled{opacity:.6}
 .ghost{background:none;border:2px solid var(--i);color:var(--i);padding:0 18px;margin-top:10px;font-weight:700;border-radius:999px;min-height:44px}
 #text{white-space:pre-wrap}
+#text .rw{border-radius:4px;transition:background-color .12s,color .12s;-webkit-transition:background-color .12s,color .12s}
+#text.reading .rw{color:rgba(26,15,10,.66)}
+#text.reading .rw.on{background:var(--s);color:var(--i);box-shadow:0 0 0 2px var(--s)}
+.talking{display:inline-flex;align-items:center;gap:8px;background:var(--i);color:var(--c)}
+.eq{display:inline-flex;align-items:flex-end;gap:3px;height:16px}
+.eq i{display:block;width:4px;height:16px;background:var(--s);border-radius:2px;transform-origin:50% 100%;-webkit-transform-origin:50% 100%;-webkit-animation:eq .9s ease-in-out infinite;animation:eq .9s ease-in-out infinite;will-change:transform}
+.eq i:nth-child(2){-webkit-animation-delay:-.3s;animation-delay:-.3s}
+.eq i:nth-child(3){-webkit-animation-delay:-.6s;animation-delay:-.6s}
+@-webkit-keyframes eq{0%,100%{-webkit-transform:scaleY(.3)}50%{-webkit-transform:scaleY(1)}}
+@keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
 #err{color:#a3180a;margin:8px 0 0;min-height:1em;font-weight:700}
 .rate{margin-top:16px;padding-top:12px;border-top:2px dashed var(--i)}
 .rate label{display:block;margin-bottom:8px}
