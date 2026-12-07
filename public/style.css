@@ -50,5 +50,10 @@ footer{padding:36px 0 max(24px,env(safe-area-inset-bottom));font-size:13px;displ
 .badge{border:3px solid var(--i);border-radius:999px;padding:6px 12px;text-decoration:none;font-weight:700}
 footer a{color:inherit}
 :focus-visible{outline:3px solid var(--i);outline-offset:3px}
+.demo{margin:20px 0 0;position:relative;max-width:520px}
+.demo video{display:block;width:100%;height:auto;aspect-ratio:1;border:3px solid var(--i);border-radius:6px;box-shadow:8px 8px 0 var(--i);background:var(--t)}
+.unmute{position:absolute;top:12px;right:12px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--i);color:var(--c);font-weight:700;border:2px solid var(--c)}
+@media(min-width:960px){.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);column-gap:56px;align-items:start}.hero>*{grid-column:1}.demo{grid-column:2;grid-row:1/span 6;margin-top:28px;position:sticky;top:20px}}
+.demo figcaption{font-size:.9rem;font-weight:700;margin-top:14px}
 @keyframes pulse{50%{opacity:.6}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
