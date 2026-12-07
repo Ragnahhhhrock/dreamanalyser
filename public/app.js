@@ -16,7 +16,7 @@ const BLOCKED = IOS ? "Microphone access was blocked. Allow it in Settings for t
 let usedVoice = false, rec = null, listening = false, base = "";
 let mode = SR && !IOS ? "sr" : CAN_REC ? "rec" : SR ? "sr" : null;
 let mr = null, chunks = [], stream = null, stopTimer = null;
-const setOn = (on) => { listening = on; mic.classList.toggle("on", on); mic.setAttribute("aria-pressed", on); };
+const setOn = (on) => { listening = on; mic.classList.toggle("on", on); mic.setAttribute("aria-pressed", on); mic.setAttribute("aria-label", on ? "Stop recording" : "Start recording your dream"); };
 const addText = (t) => { t = (t || "").trim(); if (t) dream.value = (base ? base + " " : "") + t; };
 
 function startSR() {
@@ -43,7 +43,7 @@ async function startRec() {
   chunks = []; mr = new MediaRecorder(stream);
   mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
   mr.onstop = transcribe;
-  mr.start(); setOn(true); mic.textContent = "Stop"; err.textContent = "Listening... tap Stop when you're done.";
+  mr.start(); setOn(true); err.textContent = "Recording... tap the red button again to stop.";
   stopTimer = setTimeout(stopRec, 120000);
   track("voice_input_used", { mode: "rec" });
 }
@@ -54,7 +54,7 @@ function stopRec() {
 }
 
 async function transcribe() {
-  setOn(false); mic.textContent = "Mic";
+  setOn(false);
   const blob = new Blob(chunks, { type: (mr && mr.mimeType) || "audio/mp4" });
   if (blob.size < 1000) { err.textContent = ""; return; }
   err.textContent = "Transcribing..."; mic.disabled = true;
