@@ -36,7 +36,7 @@ input[type=range]{width:100%;accent-color:var(--t);height:32px}
 .band{background:var(--c);padding-bottom:20px}
 section{padding-top:48px}
 .g{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:760px){.g{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{max-width:none}.sun{max-width:520px}}
+@media(min-width:760px){.g{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{max-width:1040px}.sun{max-width:520px}}
 .stp{border:3px solid var(--i);border-radius:6px;padding:18px;background:#fff}
 .stp b{display:block;font-family:'Young Serif',serif;font-weight:400;font-size:22px;color:var(--t)}
 .themes{display:flex;flex-wrap:wrap;gap:8px}
@@ -53,7 +53,12 @@ footer a{color:inherit}
 .demo{margin:20px 0 0;position:relative;max-width:520px}
 .demo video{display:block;width:100%;height:auto;aspect-ratio:1;border:3px solid var(--i);border-radius:6px;box-shadow:8px 8px 0 var(--i);background:var(--t)}
 .unmute{position:absolute;top:12px;right:12px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--i);color:var(--c);font-weight:700;border:2px solid var(--c)}
-@media(min-width:960px){.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);column-gap:56px;align-items:start}.hero>*{grid-column:1}.demo{grid-column:2;grid-row:1/span 6;margin-top:28px;position:sticky;top:20px}}
+@media(min-width:960px){.demo{max-width:none;margin:28px 0 8px}.demo video{aspect-ratio:16/9}.demo figcaption{text-align:center}}
+/* typewriter title: every char keeps its place; hidden ones are just invisible */
+.tw #title{visibility:hidden}.tw #title .on,.tw #title .cur{visibility:visible}
+h1 .ch{white-space:nowrap}h1 .cur{display:inline-block;width:0;position:relative}
+h1 .cur::after{content:"";position:absolute;left:.04em;bottom:-.06em;width:.07em;height:.82em;background:var(--s);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
 .demo figcaption{font-size:.9rem;font-weight:700;margin-top:14px}
 @keyframes pulse{50%{opacity:.6}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}

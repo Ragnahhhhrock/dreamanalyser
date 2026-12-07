@@ -4,7 +4,7 @@
 <style>
 :root{--t:#e8452c;--c:#fff4e0;--i:#1a0f0a;--s:#ffb627}
 *{box-sizing:border-box}
-html,body{margin:0;width:720px;height:720px;overflow:hidden;background:var(--t)}
+html,body{margin:0;width:var(--W,720px);height:720px;overflow:hidden;background:var(--t)}
 #st{position:absolute;inset:0;overflow:hidden;font-family:'Instrument Sans',sans-serif;color:var(--i)}
 .L{position:absolute;inset:0}
 .ser{font-family:'Young Serif',serif}
@@ -17,6 +17,7 @@ html,body{margin:0;width:720px;height:720px;overflow:hidden;background:var(--t)}
 .grain{position:absolute;inset:0;pointer-events:none;opacity:.07;background-image:radial-gradient(var(--i) 1px,transparent 1.2px);background-size:5px 5px}
 </style></head><body><div id="st"></div>
 <script>
+const W=+(new URLSearchParams(location.search).get('w')||720),X=(W-720)/2;document.documentElement.style.setProperty('--W',W+'px');
 const C={t:'#e8452c',c:'#fff4e0',i:'#1a0f0a',s:'#ffb627'};
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const eo=x=>1-Math.pow(1-cl(x),3);           // ease out cubic
@@ -25,8 +26,8 @@ const pop=(lt,d=.18)=>eb(lt/d);               // 0->1 overshoot
 const stripes=(a,b)=>`repeating-linear-gradient(-45deg,${a} 0 28px,${b} 28px 56px)`;
 
 // slam word helper
-function slam(txt,lt,{size=120,color=C.c,font='ser',rot=0,delay=0}={}){
-  const k=lt-delay; if(k<0) return '';
+function slam(txt,lt,{size:sz=120,color=C.c,font='ser',rot=0,delay=0}={}){
+  const size=sz*(W>720?1.25:1); const k=lt-delay; if(k<0) return '';
   const s=1.6-0.6*eb(k/.16), o=cl(k/.06);
   return `<div class="${font}" style="font-size:${size}px;line-height:1;color:${color};transform:scale(${s}) rotate(${rot}deg);opacity:${o};letter-spacing:-.02em">${txt}</div>`;
 }
@@ -44,7 +45,7 @@ function stepCard(n,label,bg,fg,acc,lt,dur){
 function inputBox(text,{mic=false,micOn=false,go=false,press=0,caret=true,t=0}={}){
   const car=caret&&(Math.floor(t*4)%2===0)?`<span style="display:inline-block;width:3px;height:30px;background:${C.t};vertical-align:-5px;margin-left:2px"></span>`:'';
   const ms=micOn?1+0.08*Math.sin(t*20):1;
-  return `<div class="box" style="left:60px;top:170px;width:600px;height:380px;padding:26px">
+  return `<div class="box" style="left:${X+60}px;top:170px;width:600px;height:380px;padding:26px">
    <div style="font-size:30px;line-height:1.35;height:210px">${text||`<span style="opacity:.45">I was swimming in my grandmother's kitchen...</span>`}${car}</div>
    <div class="btn" style="left:26px;bottom:26px;width:96px;height:80px;border:5px solid ${C.i};background:${micOn?C.t:C.s};color:${micOn?C.c:C.i};font-size:26px;transform:scale(${ms})">Mic</div>
    <div class="btn" style="left:140px;right:26px;bottom:26px;height:80px;background:${C.i};color:${C.c};font-size:32px;transform:scale(${1-0.08*press})">Interpret</div></div>`;
@@ -85,26 +86,26 @@ at(6,8,(lt)=>{const words=DREAM.split(' ');const n=Math.floor(cl((lt-.25)/1.5)*w
    <div class="ser" style="position:absolute;top:50px;width:100%;text-align:center;font-size:58px;color:${C.c}">Tap the mic. Talk.</div>
    ${inputBox(words.slice(0,n).join(' '),{micOn:lt>.2,t:lt,caret:false})}
    <div style="position:absolute;left:0;right:0;bottom:40px;display:flex;gap:8px;justify-content:center;align-items:center;height:100px">${lt>.2?bars:''}</div>
-   ${lt<.35?finger(158,512,cl(lt/.3)):''}</div>`});
+   ${lt<.35?finger(X+158,512,cl(lt/.3)):''}</div>`});
 // 7 or type it
 at(8,8.5,(lt)=>bigCard(C.i,C.s,'or type it.',lt,.5,{size:120,rot:-2}));
 // 8 interpret tap close-up
 at(8.5,9.5,(lt)=>{const press=lt>.45&&lt<.62?1:0;const z=1.55-.1*eo(lt/.4);
-  return `<div class="L" style="background:${C.t}"><div class="L" style="transform:scale(${z});transform-origin:66% 82%">${inputBox(DREAM,{t:lt,press,caret:true})}</div>
-  ${lt>.35&&lt<.85?finger(430,500,cl((lt-.45)/.3)):''}
+  return `<div class="L" style="background:${C.t}"><div class="L" style="transform:scale(${z});transform-origin:${X+475}px 590px">${inputBox(DREAM,{t:lt,press,caret:true})}</div>
+  ${lt>.35&&lt<.85?finger(X+430,500,cl((lt-.45)/.3)):''}
   ${lt>.6?`<div class="L ctr" style="justify-content:flex-start;padding-top:70px">${slam('Tap!',lt-.6,{size:150,color:C.s,rot:-8})}</div>`:''}</div>`});
 // 9 step 2
 at(9.5,10,(lt)=>stepCard(2,'Read it',C.t,C.c,'#f05a3f',lt,.5));
 // 10 loader
-at(10,10.5,(lt)=>{const rays=Array.from({length:12},(_,k)=>`<div style="position:absolute;left:356px;top:150px;width:8px;height:70px;background:${C.i};border-radius:4px;transform-origin:4px 210px;transform:rotate(${k*30+lt*360}deg)"></div>`).join('');
-  return `<div class="L" style="background:${C.c}">${rays}<div style="position:absolute;left:230px;top:230px;width:260px;height:260px;border-radius:50%;border:6px solid ${C.i};background:repeating-radial-gradient(circle,${C.s} 0 22px,${C.t} 22px 44px)"></div>
+at(10,10.5,(lt)=>{const rays=Array.from({length:12},(_,k)=>`<div style="position:absolute;left:${X+356}px;top:150px;width:8px;height:70px;background:${C.i};border-radius:4px;transform-origin:4px 210px;transform:rotate(${k*30+lt*360}deg)"></div>`).join('');
+  return `<div class="L" style="background:${C.c}">${rays}<div style="position:absolute;left:${X+230}px;top:230px;width:260px;height:260px;border-radius:50%;border:6px solid ${C.i};background:repeating-radial-gradient(circle,${C.s} 0 22px,${C.t} 22px 44px)"></div>
   <div class="ser" style="position:absolute;bottom:40px;width:100%;text-align:center;font-size:48px">Reading your dream...</div></div>`});
 // 11 result
 at(10.5,13,(lt)=>{const y=40*(1-eo(lt/.3));
   const lines=RESULT.map(([k,r],j)=>{const o=cl((lt-.2-j*.55)/.15);const hl=cl((lt-.35-j*.55)/.2);
    return `<p style="margin:0 0 18px;opacity:${o};transform:translateX(${(1-o)*-30}px)"><b style="background:linear-gradient(${C.s},${C.s}) no-repeat 0 85%/${hl*100}% 45%">${k}</b>${r}</p>`}).join('');
   return `<div class="L" style="background:${C.t};transform:scale(${1+.03*lt})">
-   <div class="box" style="left:50px;top:${70+y}px;width:620px;height:560px;padding:34px">
+   <div class="box" style="left:${X+50}px;top:${70+y}px;width:620px;height:560px;padding:34px">
    <div class="ser" style="font-size:52px;color:${C.t};margin-bottom:18px">What it may mean</div>
    <div style="font-size:34px;line-height:1.32">${lines}</div></div></div>`});
 // 12 symbol flashes
@@ -121,10 +122,10 @@ at(14.5,17,(lt)=>{const words="Water often stands for your feelings. Warm water 
   const bars=Array.from({length:9},(_,k)=>{const h=lt>.4?20+90*Math.abs(Math.sin(lt*11+k*1.3)):20;return `<div style="width:22px;height:${h}px;background:${C.c};border:4px solid ${C.i};border-radius:11px"></div>`}).join('');
   const press=lt>.25&&lt<.4?1:0;
   return `<div class="L" style="background:${C.t}">
-   <div class="btn" style="left:200px;top:70px;width:320px;height:96px;border:5px solid ${C.i};border-radius:999px;background:${lt>.4?C.i:C.c};color:${lt>.4?C.c:C.i};font-size:38px;transform:scale(${1-.08*press})">&#9654; Read aloud</div>
-   ${lt<.5?finger(360,118,cl((lt-.1)/.3)):''}
+   <div class="btn" style="left:${X+200}px;top:70px;width:320px;height:96px;border:5px solid ${C.i};border-radius:999px;background:${lt>.4?C.i:C.c};color:${lt>.4?C.c:C.i};font-size:38px;transform:scale(${1-.08*press})">&#9654; Read aloud</div>
+   ${lt<.5?finger(X+360,118,cl((lt-.1)/.3)):''}
    <div style="position:absolute;left:0;right:0;top:200px;height:130px;display:flex;gap:12px;justify-content:center;align-items:center">${bars}</div>
-   <div class="box" style="left:50px;top:380px;width:620px;padding:26px;font-size:36px;line-height:1.4">${cap}</div></div>`});
+   <div class="box" style="left:${X+50}px;top:380px;width:620px;padding:26px;font-size:36px;line-height:1.4">${cap}</div></div>`});
 // 15 benefits
 [['Free.',C.s,C.i],['No sign-up.',C.c,C.t],['Dreams not saved.',C.i,C.c],['Speak or type.',C.t,C.c]].forEach(([w,bg,fg],k)=>{
   at(17+k*.5,17.5+k*.5,(lt)=>bigCard(bg,fg,w,lt,.5,{size:w.length>12?92:130,rot:k%2?3:-3}));
@@ -139,12 +140,22 @@ at(20.5,24.01,(lt)=>{const r=eo(lt/1.2);return `<div class="L" style="background
    ${slam('dreamanalyser',lt,{size:82,color:C.c,rot:0})}${slam('.com',lt,{size:70,color:C.i,delay:.15})}
    <div class="pill" style="margin-top:22px;background:${C.i};color:${C.c};font-size:40px;transform:scale(${eb((lt-.5)/.25)})">Try it free</div></div></div>`});
 
+const sideSun=(cx,lt,d)=>`<div style="position:absolute;left:${cx-170}px;bottom:${-170+170*eo((lt-d)/.5)}px;width:340px;height:170px;border-radius:999px 999px 0 0;border:5px solid ${C.i};border-bottom:0;background:repeating-radial-gradient(circle at 50% 100%,${C.c} 0 16px,${C.s} 16px 32px,${C.t} 32px 48px)"></div>`;
+const chips=['Falling','Flying','Water','Exams','Teeth','Being chased'];
+function decor(t,lt){
+  if(X<=0) return '';
+  const ui=[[6,8],[10.5,13],[14.5,17]].some(([a,b])=>t>=a&&t<b);
+  if(!ui) return '';
+  const ch=chips.map((c,j)=>{const left=j%2?W-X+20+(j%3)*30:30+(j%3)*30;const top=60+Math.floor(j/2)*130+Math.sin(t*2+j)*8;const o=cl((lt-.1-j*.08)/.1);
+    return `<div style="position:absolute;left:${left}px;top:${top}px;opacity:${o};transform:rotate(${j%2?4:-4}deg);padding:10px 18px;border-radius:999px;font-weight:700;font-size:24px;border:4px solid ${C.i};background:${j%3==2?C.c:C.s}">${c}</div>`}).join('');
+  return ch+sideSun(X/2,lt,0)+sideSun(W-X/2,lt,.1);
+}
 function render(t){
   const sc=S.find(s=>t>=s.a&&t<s.b)||S[S.length-1];
   const lt=t-sc.a;
   // cut punch: brief zoom + shake on every cut
   const k=cl(lt/.12), punch=1+.06*(1-k), sh=(1-k)*8;
-  document.getElementById('st').innerHTML=`<div class="L" style="transform:scale(${punch}) translate(${sh*Math.sin(t*90)}px,${sh*Math.cos(t*77)}px)">${sc.f(lt)}</div><div class="grain"></div>`;
+  document.getElementById('st').innerHTML=`<div class="L" style="transform:scale(${punch}) translate(${sh*Math.sin(t*90)}px,${sh*Math.cos(t*77)}px)">${sc.f(lt)}${decor(t,lt)}</div><div class="grain"></div>`;
 }
 window.render=render;
 </script></body></html>
