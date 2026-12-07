@@ -82,3 +82,22 @@ $("rsend").onclick = () => {
   v.addEventListener("volumechange", sync);
   v.addEventListener("play", () => track("demo_play"), { once: true });
 })();
+
+// Typewriter hero title (text stays in the HTML; no layout shift; skipped for reduced motion)
+(() => {
+  const h = document.getElementById("title");
+  if (!h || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  window.twStarted = true;
+  const text = h.textContent;
+  h.setAttribute("aria-label", text);
+  h.innerHTML = [...text].map(c => c === " " ? " " : `<span class="ch" aria-hidden="true">${c}</span>`).join("");
+  const chars = [...h.querySelectorAll(".ch")];
+  const cur = document.createElement("span"); cur.className = "cur"; cur.setAttribute("aria-hidden", "true");
+  let i = 0;
+  const step = () => {
+    if (i >= chars.length) { setTimeout(() => cur.remove(), 2400); return; }
+    const c = chars[i++]; c.classList.add("on"); c.appendChild(cur);
+    setTimeout(step, /[.]/.test(c.textContent) ? 320 : 55 + Math.random() * 45);
+  };
+  if (!chars.length) return; chars[0].before(cur); setTimeout(step, 300);
+})();
