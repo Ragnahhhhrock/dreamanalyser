@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dream Analyser: discover what your dream might mean</title>
+<meta name="description" content="Type or speak your dream and get an instant interpretation. Listen to it read aloud. Free.">
+<link rel="canonical" href="https://dreamanalyser.com/">
+<meta name="theme-color" content="#0d0f2b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dream Analyser">
+<meta property="og:description" content="Type or speak your dream and get an instant interpretation.">
+<meta property="og:url" content="https://dreamanalyser.com/">
+<meta property="og:image" content="https://dreamanalyser.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/site.webmanifest">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Dream Analyser","url":"https://dreamanalyser.com/","applicationCategory":"LifestyleApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<link rel="stylesheet" href="/style.css">
+</head><body>
+<main>
+<h1>Dream Analyser</h1>
+<p class="tag">Tell me your dream.</p>
+<div class="card">
+<textarea id="dream" rows="6" maxlength="4000" placeholder="I was flying over a dark ocean..." aria-label="Your dream"></textarea>
+<div class="row">
+<button id="mic" class="icon" aria-label="Speak your dream" title="Speak your dream">🎤</button>
+<button id="go" class="primary">Interpret</button>
+</div>
+<p id="err" role="alert"></p>
+</div>
+<section id="result" class="card" hidden>
+<h2>What it may mean</h2>
+<div id="text"></div>
+<button id="speak" class="ghost">▶ Read aloud</button>
+</section>
+<p class="note">For reflection and entertainment only, not medical or psychological advice.</p>
+<a class="coffee" href="STRIPE_PAYMENT_LINK" target="_blank" rel="noopener">☕ Buy me a coffee · $5</a>
+<a class="badge" href="https://30products30days.com" target="_blank" rel="noopener">Part of 30 Products 30 Days</a>
+</main>
+<script src="/app.js"></script>
+</body></html>
