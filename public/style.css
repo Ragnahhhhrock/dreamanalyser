@@ -12,7 +12,14 @@ body{background:var(--t);color:var(--i);font:16px/1.55 'Instrument Sans',system-
 h1{font-size:clamp(44px,11vw,84px);line-height:1;letter-spacing:-.02em;color:var(--c);margin:16px 0 14px;text-wrap:balance}
 h2{font-size:clamp(30px,7vw,46px);line-height:1.04;margin:0 0 18px;text-wrap:balance}
 .tag{font-size:19px;margin:0 0 8px;max-width:520px}
-.counter{margin:0;font-size:.9rem}.counter strong{font-variant-numeric:tabular-nums}
+/* big dream counter: saffron ticket, huge serif number. Server injects the final number so it never shifts layout */
+.stat{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:18px 0 4px;padding:12px 22px 16px;background:var(--s);border:3px solid var(--i);border-radius:6px;box-shadow:8px 8px 0 var(--i)}
+.stat[hidden]{display:none}
+.cu .stat-n{color:transparent}.cu .stat-n.run{color:var(--i)}
+.stat-n{display:block;font-family:'Young Serif',Georgia,serif;font-weight:400;font-size:clamp(52px,17vw,128px);line-height:1;height:1em;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--i);white-space:nowrap}
+.stat-l{font-weight:700;font-size:clamp(17px,4.6vw,22px);line-height:1.1;text-transform:uppercase;letter-spacing:.04em}
+.stat-l br{display:none}
+@media(min-width:560px){.stat{display:inline-flex;flex-direction:row;align-items:center;gap:18px}.stat-l br{display:inline}.stat-l{height:2.2em}}
 .sun{width:100%;aspect-ratio:2/1;margin:18px auto 0;border-radius:999px 999px 0 0;border:4px solid var(--i);border-bottom:0;background:repeating-radial-gradient(circle at 50% 100%,var(--c) 0 18px,var(--s) 18px 36px,var(--t) 36px 54px);animation:rise 4s ease-out both}
 @keyframes rise{from{transform:translateY(40px);opacity:.3}}
 .box{background:var(--c);border:3px solid var(--i);border-radius:6px;padding:16px;box-shadow:8px 8px 0 var(--i);position:relative}

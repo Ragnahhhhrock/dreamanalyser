@@ -104,21 +104,27 @@ speak.onclick = () => {
   speak.textContent = "■ Stop"; speechSynthesis.speak(u); track("read_aloud_used");
 };
 
-// Dream counter: shown only once 10+ dreams have been analysed, animated on load
+// Dream counter: shown only once 10+ dreams have been analysed, counts up on load.
+// The Worker injects the real number into the HTML (data-n) so the block is laid out at its final size.
+// Preview for testing: add ?counter=preview (or ?counter=1234) to the URL.
 (async () => {
   try {
-    const { count } = await (await fetch("/api/count")).json();
-    if (!(count >= 10)) return;
-    $("counter").hidden = false;
-    const el = $("count"), fmt = new Intl.NumberFormat();
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = fmt.format(count); return; }
-    const t0 = performance.now(), dur = 1500;
+    const box = $("counter"), el = $("count"), fmt = new Intl.NumberFormat();
+    const q = new URLSearchParams(location.search).get("counter");
+    let n = q ? (Number(q) || 1234) : Number(box.dataset.n);
+    if (!q && !(n >= 0)) n = (await (await fetch("/api/count")).json()).count;
+    if (!(n >= 10 || q)) return;
+    el.textContent = fmt.format(n); box.hidden = false;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (document.fonts) await document.fonts.ready;
+    el.style.minWidth = el.getBoundingClientRect().width + "px"; // hold final width while counting
+    const t0 = performance.now(), dur = 1800;
     const tick = (t) => {
       const p = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
-      el.textContent = fmt.format(Math.round(count * e));
+      el.textContent = fmt.format(Math.round(n * e));
       if (p < 1) requestAnimationFrame(tick);
     };
-    requestAnimationFrame(tick);
+    el.textContent = "0"; el.classList.add("run"); requestAnimationFrame(tick);
   } catch {}
 })();
 
