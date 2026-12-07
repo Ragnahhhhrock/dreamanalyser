@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&family=Young+Serif&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
-<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("tw");setTimeout(function(){if(!window.twStarted)document.documentElement.classList.remove("tw")},4000)}</script>
+<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("tw","cu");setTimeout(function(){document.documentElement.classList.remove("cu")},3000);setTimeout(function(){if(!window.twStarted)document.documentElement.classList.remove("tw")},4000)}</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-MCB9M3K9XC"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-MCB9M3K9XC");</script>
 </head><body>
@@ -33,7 +33,7 @@
 <div class="w hero">
 <h1 id="title">Wake up. Write it down. Work it out.</h1>
 <p class="tag">Dream Analyser reads your dream like a sunrise: a first look at what it might mean.</p>
-<p id="counter" class="counter" hidden><strong id="count">0</strong> dreams analysed</p>
+<p id="counter" class="stat" hidden><strong id="count" class="stat-n">0</strong><span class="stat-l">dreams <br>analysed</span></p>
 <figure class="demo">
 <video id="demo" poster="/demo-poster.webp" width="720" height="720" autoplay muted loop playsinline controls preload="metadata" aria-label="24 second demo: speak or type a dream, read the interpretation, hear it read aloud">
 <source src="/demo-wide.mp4" type="video/mp4" media="(min-width: 960px)">

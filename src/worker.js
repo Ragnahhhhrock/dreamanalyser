@@ -54,6 +54,21 @@ export class Counter {
 }
 const counter = (env) => env.COUNTER.get(env.COUNTER.idFromName("global"));
 
+// Home page: inject the live dream count so the big counter renders at its final size (no layout shift).
+// Hidden until 10 dreams have been analysed.
+async function home(request, env) {
+  const page = await env.ASSETS.fetch(request);
+  if (!(page.headers.get("content-type") || "").includes("text/html")) return page;
+  let n = -1;
+  try { n = Number(await (await counter(env).fetch("https://do/get")).text()); } catch {}
+  if (!(n >= 0)) return page;
+  const fmt = new Intl.NumberFormat("en-US").format(n);
+  return new HTMLRewriter()
+    .on("#counter", { element(el) { el.setAttribute("data-n", String(n)); if (n >= 10) el.removeAttribute("hidden"); } })
+    .on("#count", { element(el) { el.setInnerContent(fmt); } })
+    .transform(page);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -62,6 +77,7 @@ export default {
       const n = Number(await (await counter(env).fetch("https://do/get")).text());
       return new Response(JSON.stringify({ count: n }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=60" } });
     }
+    if (url.pathname === "/" || url.pathname === "/index.html") return home(request, env);
     if (url.pathname === "/api/transcribe") return transcribe(request, env);
     if (url.pathname !== "/api/interpret") return env.ASSETS.fetch(request);
     if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
