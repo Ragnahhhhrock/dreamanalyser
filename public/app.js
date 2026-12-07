@@ -71,3 +71,14 @@ $("rsend").onclick = () => {
   track("interpretation_rating", { value: Number($("rating").value) });
   $("rsend").hidden = true; $("rthanks").hidden = false;
 };
+
+// Demo video: muted autoplay loop, one-tap sound, no autoplay for reduced motion
+(() => {
+  const v = document.getElementById("demo"), b = document.getElementById("unmute");
+  if (!v) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { v.removeAttribute("autoplay"); v.pause(); }
+  const sync = () => { b.hidden = !v.muted; };
+  b.addEventListener("click", () => { v.muted = false; v.currentTime = 0; v.play(); track("demo_unmute"); });
+  v.addEventListener("volumechange", sync);
+  v.addEventListener("play", () => track("demo_play"), { once: true });
+})();
