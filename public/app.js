@@ -101,3 +101,29 @@ $("rsend").onclick = () => {
   };
   if (!chars.length) return; chars[0].before(cur); setTimeout(step, 300);
 })();
+
+// Desktop parallax sunrise: the striped sun rises from behind the input card as you scroll.
+(() => {
+  const mq = matchMedia("(min-width: 960px) and (prefers-reduced-motion: no-preference)");
+  const root = document.documentElement, sun = document.querySelector(".sun");
+  if (!sun) return;
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const vh = innerHeight, r = sun.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (vh - r.top) / (r.height + vh * 0.45)));
+    root.style.setProperty("--sr", (1 - Math.pow(1 - p, 2)).toFixed(4));
+    root.style.setProperty("--y", Math.round(scrollY) + "px");
+  };
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  const apply = () => {
+    if (mq.matches) {
+      root.classList.add("px"); update();
+      addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll);
+    } else {
+      root.classList.remove("px"); root.style.removeProperty("--sr"); root.style.removeProperty("--y");
+      removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll);
+    }
+  };
+  mq.addEventListener("change", apply); apply();
+})();
