@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dream Analyser homepages</title>
+<meta name="claude:search" content="Three mobile-first homepage mockups for Dream Analyser, a web app where you type or speak a dream and get an interpretation read aloud. Tabs switch between a cosmic Midnight Aurora version, a calm editorial journal version and a bold playful poster version. Each has a dream input, how it works, themes, FAQ and a support link.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Rubik:wght@500;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: three honest options, each a finished product homepage, not a sketch
+   IDEA: A = a night sky you whisper into; B = a dream journal page; C = a gig poster for your subconscious
+   PICTURE: A = aurora + moon over the input; B = ruled journal card; C = big stacked shapes and a speech-bubble input
+   COLOUR and TYPE: A Midnight Aurora navy/teal/violet, Instrument Serif + Inter; B white/ink/indigo, Newsreader; C violet/coral/lemon, Rubik
+   LAYOUT: one column on phones, widening to two-up sections past 760px; tab bar on top flips versions */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;background:#111}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid #5eead4;outline-offset:3px}
+.tabs{position:sticky;top:0;z-index:50;display:flex;gap:6px;padding:8px;background:#111;border-bottom:1px solid #333;overflow-x:auto}
+.tabs a{flex:none;color:#ddd;text-decoration:none;padding:10px 14px;border-radius:999px;font-size:14px;min-height:44px;display:flex;align-items:center}
+.tabs a[aria-current=true]{background:#fff;color:#111;font-weight:700}
+.v{display:none}.v.on{display:block}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(5vw,18px)}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+textarea{width:100%;font:inherit;font-size:16px;resize:vertical;min-height:120px;border:0;outline:none;background:transparent;color:inherit}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.res{display:none}.res.on{display:block}
+.mic.on{animation:pl 1.2s infinite}@keyframes pl{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* ---------- A: Midnight Aurora ---------- */
+.a{background:#0d0f2b;color:#e9ecff;position:relative;overflow:hidden}
+.a .sky{position:absolute;inset:0 0 auto 0;height:720px;pointer-events:none}
+.a .sky i{position:absolute;width:520px;height:520px;border-radius:50%;filter:blur(90px);opacity:.38;animation:dr 18s ease-in-out infinite alternate}
+.a .sky i:nth-child(1){background:#4f46e5;left:-180px;top:-200px}
+.a .sky i:nth-child(2){background:#14b8a6;right:-200px;top:80px;opacity:.28;animation-delay:-6s}
+.a .sky i:nth-child(3){background:#a855f7;left:30%;top:320px;opacity:.22;animation-delay:-11s}
+@keyframes dr{to{transform:translate(60px,40px) scale(1.12)}}
+.a .rel{position:relative}
+.a nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0}
+.a .logo{font-family:'Instrument Serif',serif;font-size:24px}
+.a .pill{background:linear-gradient(135deg,#5eead4,#a78bfa);color:#0d0f2b;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:999px;font-size:14px}
+.a .hero{text-align:center;padding:28px 0 12px}
+.a .moon{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#c7d2fe 55%,#818cf8);box-shadow:0 0 60px #a5b4fc88}
+.a h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(40px,9vw,64px);line-height:1.02;margin:0 0 12px;text-wrap:balance}
+.a h1 em{color:#5eead4}
+.a .lead{max-width:520px;margin:0 auto 22px;color:#c7ccff;font-size:17px}
+.a .card{max-width:620px;margin:0 auto;text-align:left;background:rgba(255,255,255,.07);border:1px solid rgba(160,170,255,.3);border-radius:22px;padding:16px;backdrop-filter:blur(8px);box-shadow:0 0 70px rgba(124,108,255,.25)}
+.a .row{display:flex;gap:10px;margin-top:10px}
+.a .ib{width:52px;min-height:52px;border:0;border-radius:16px;background:rgba(255,255,255,.12);color:#e9ecff}
+.a .mic.on{background:#f43f5e}
+.a .go{flex:1;border:0;border-radius:16px;background:linear-gradient(135deg,#5eead4,#a78bfa);color:#0d0f2b;font-weight:700;min-height:52px}
+.a .small{font-size:13px;color:#a9b0ff;margin:10px 0 0;text-align:center}
+.a .res{margin:16px auto 0;max-width:620px;text-align:left}
+.a .res h3{font-family:'Instrument Serif',serif;font-weight:400;font-size:26px;margin:0 0 6px}
+.a .listen{border:1px solid rgba(160,170,255,.4);background:none;color:#e9ecff;border-radius:999px;padding:8px 14px;min-height:44px}
+.a section{padding:56px 0 0}
+.a h2{font-family:'Instrument Serif',serif;font-weight:400;font-size:36px;line-height:1.05;margin:0 0 18px;text-align:center}
+.a .step{background:rgba(255,255,255,.05);border:1px solid rgba(160,170,255,.2);border-radius:18px;padding:18px}
+.a .step b{display:block;font-family:'Instrument Serif',serif;font-weight:400;font-size:24px;color:#5eead4}
+.a .themes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.a .themes span{padding:8px 14px;border-radius:999px;background:rgba(94,234,212,.1);border:1px solid rgba(94,234,212,.3)}
+.a details{border-bottom:1px solid rgba(160,170,255,.2);padding:6px 0}
+.a details p{color:#c7ccff;margin:0 0 12px}
+.a .cof{display:block;text-align:center;max-width:420px;margin:0 auto;padding:16px;border-radius:18px;border:1px solid rgba(94,234,212,.5);text-decoration:none;font-weight:700}
+.a footer{padding:48px 0 36px;text-align:center;font-size:13px;color:#a9b0ff}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-size:13px;text-decoration:none}
+.a .badge{border:1px solid rgba(160,170,255,.35);color:#c7ccff}
+
+/* ---------- B: Editorial journal ---------- */
+.b{background:#fbfbf9;color:#17171c;font-family:Newsreader,Georgia,serif;font-size:18px}
+.b nav{display:flex;justify-content:space-between;align-items:baseline;padding:20px 0 14px;border-bottom:2px solid #17171c}
+.b .logo{font-weight:600;font-size:22px;letter-spacing:-.01em}
+.b nav a.l{font-family:Inter,sans-serif;font-size:14px;color:#3b3bb3}
+.b .date{font-family:Inter,sans-serif;font-size:13px;color:#666;padding:10px 0;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.b .hero{display:grid;gap:22px;padding:30px 0 10px}
+@media(min-width:860px){.b .hero{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}}
+.b h1{font-weight:400;font-size:clamp(40px,8vw,60px);line-height:1.02;margin:0 0 14px;letter-spacing:-.02em;text-wrap:balance}
+.b h1 i{color:#3b3bb3}
+.b .lead{font-size:19px;color:#333;margin:0}
+.b .page{background:#fff;border:1px solid #ddd;border-radius:4px;box-shadow:0 18px 40px -24px #0004;padding:18px 18px 14px;background-image:repeating-linear-gradient(#fff 0 31px,#e7e9f6 31px 32px);position:relative}
+.b .page:before{content:"";position:absolute;left:38px;top:0;bottom:0;width:1px;background:#f2b8b8}
+.b .page label{font-family:Inter,sans-serif;font-size:13px;color:#666;padding-left:32px;display:block}
+.b .page textarea{line-height:32px;padding-left:32px;font-family:Newsreader,serif;font-size:19px;min-height:160px}
+.b .row{display:flex;gap:10px;font-family:Inter,sans-serif}
+.b .ib{min-height:48px;padding:0 16px;border:1px solid #17171c;background:#fff;border-radius:999px}
+.b .mic.on{background:#17171c;color:#fff}
+.b .go{flex:1;min-height:48px;border:0;border-radius:999px;background:#3b3bb3;color:#fff;font-weight:700}
+.b .res{border-left:3px solid #3b3bb3;padding:4px 0 4px 18px;margin:18px 0 0}
+.b .res h3{margin:0 0 6px;font-size:24px;font-weight:600}
+.b .listen{font-family:Inter,sans-serif;border:0;background:none;color:#3b3bb3;padding:10px 0;min-height:44px;font-weight:600}
+.b section{padding:48px 0 0}
+.b h2{font-weight:400;font-size:34px;margin:0 0 16px;padding-top:12px;border-top:2px solid #17171c}
+.b ol{margin:0;padding:0;list-style:none;counter-reset:s}
+.b ol li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:12px 0;border-bottom:1px solid #ddd}
+.b ol li:before{content:counter(s);font-size:34px;line-height:1;color:#3b3bb3;font-style:italic}
+.b .ix{columns:2 160px;gap:24px;margin:0;padding:0;list-style:none}
+.b .ix li{break-inside:avoid;padding:8px 0;border-bottom:1px dotted #bbb;display:flex;justify-content:space-between;gap:8px}
+.b .ix span{font-family:Inter,sans-serif;font-size:13px;color:#666}
+.b details{border-bottom:1px solid #ddd}
+.b details p{margin:0 0 14px;color:#333}
+.b .cof{display:grid;gap:10px;padding:22px;background:#eef0ff;border-radius:6px}
+.b .cof a{justify-self:start;font-family:Inter,sans-serif;background:#17171c;color:#fff;text-decoration:none;padding:12px 18px;border-radius:999px;font-weight:700;font-size:15px}
+.b footer{font-family:Inter,sans-serif;font-size:13px;color:#666;padding:40px 0 30px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;border-top:1px solid #ddd;margin-top:48px}
+.b .badge{border:1px solid #17171c;color:#17171c}
+
+/* ---------- C: Bold poster ---------- */
+.c{background:#5b2bd9;color:#fff;font-family:Rubik,system-ui,sans-serif;overflow:hidden}
+.c nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0}
+.c .logo{font-weight:900;font-size:22px;letter-spacing:-.02em}
+.c .pill{background:#ffe14d;color:#1d0b4a;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:14px;box-shadow:0 4px 0 #1d0b4a}
+.c .hero{position:relative;padding:18px 0 34px}
+.c h1{font-weight:900;font-size:clamp(48px,14vw,104px);line-height:.92;margin:0 0 18px;letter-spacing:-.04em;text-transform:none}
+.c h1 span{display:block;color:#ffe14d}
+.c .shapes{position:absolute;right:-40px;top:-10px;width:220px;height:220px;pointer-events:none;opacity:.95}
+@media(max-width:600px){.c .shapes{width:150px;height:150px;right:-50px;top:0}}
+.c .bubble{background:#fff;color:#1d0b4a;border-radius:28px 28px 28px 6px;padding:16px;box-shadow:0 8px 0 #1d0b4a;max-width:640px;position:relative;z-index:1}
+.c .bubble textarea{font-size:18px}
+.c .row{display:flex;gap:10px;margin-top:8px}
+.c .ib{width:56px;min-height:56px;border:3px solid #1d0b4a;border-radius:16px;background:#ff6b6b;color:#1d0b4a;font-weight:800}
+.c .go{flex:1;min-height:56px;border:3px solid #1d0b4a;border-radius:16px;background:#ffe14d;color:#1d0b4a;font-weight:900;font-size:18px;box-shadow:0 4px 0 #1d0b4a}
+.c .go:active{transform:translateY(3px);box-shadow:0 1px 0 #1d0b4a}
+.c .res{background:#ffe14d;color:#1d0b4a;border-radius:24px;padding:18px;margin-top:18px;max-width:640px;box-shadow:0 8px 0 #1d0b4a}
+.c .res h3{margin:0 0 6px;font-size:26px;font-weight:900}
+.c .listen{border:3px solid #1d0b4a;background:#fff;color:#1d0b4a;border-radius:12px;padding:8px 14px;min-height:44px;font-weight:800}
+.c section{padding:40px 0}
+.c h2{font-weight:900;font-size:clamp(34px,8vw,56px);line-height:.95;margin:0 0 20px;letter-spacing:-.03em}
+.c .band1{background:#ffe14d;color:#1d0b4a}
+.c .band2{background:#ff6b6b;color:#1d0b4a}
+.c .band3{background:#1d0b4a}
+.c .step{background:#fff;color:#1d0b4a;border:3px solid #1d0b4a;border-radius:22px;padding:18px;box-shadow:0 6px 0 #1d0b4a}
+.c .step b{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#5b2bd9;color:#fff;font-weight:900;margin-bottom:8px}
+.c .themes{display:flex;flex-wrap:wrap;gap:10px}
+.c .themes span{background:#fff;border:3px solid #1d0b4a;border-radius:999px;padding:8px 16px;font-weight:800}
+.c .themes span:nth-child(3n){transform:rotate(-3deg);background:#ffe14d}
+.c .themes span:nth-child(4n){transform:rotate(2deg);background:#c9b8ff}
+.c details{background:#2d1470;border-radius:18px;padding:4px 16px;margin-bottom:10px}
+.c details p{margin:0 0 14px;color:#d9ceff}
+.c .cof{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.c .cof a{background:#1d0b4a;color:#ffe14d;text-decoration:none;font-weight:900;padding:16px 22px;border-radius:18px;font-size:18px}
+.c footer{background:#1d0b4a;padding:0 0 34px;font-size:14px;color:#c9b8ff;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+.c .badge{background:#ffe14d;color:#1d0b4a;font-weight:800}
+</style></head><body>
+<div class="tabs" role="tablist">
+<a href="#aurora" data-v="aurora">A · Aurora</a>
+<a href="#journal" data-v="journal">B · Journal</a>
+<a href="#poster" data-v="poster">C · Poster</a>
+</div>
+
+<!-- ===== A ===== -->
+<div class="v a" id="v-aurora">
+<div class="sky"><i></i><i></i><i></i></div>
+<div class="wrap rel">
+<nav><span class="logo">Dream Analyser</span><a class="pill" href="#a-try">Try it free</a></nav>
+<div class="hero" id="a-try">
+<div class="moon"></div>
+<h1>What was your dream <em>trying to say?</em></h1>
+<p class="lead">Type it or say it out loud. Get a gentle interpretation in seconds, and listen to it read back to you.</p>
+<div class="card">
+<textarea placeholder="Last night I was in my old school, but the corridors kept getting longer…" aria-label="Describe your dream"></textarea>
+<div class="row"><button class="ib mic" aria-label="Speak your dream">🎙</button><button class="go">Interpret my dream</button></div>
+<p class="small">Free · no sign up · nothing is stored</p>
+</div>
+<div class="res card"><h3>The endless corridor</h3><p>Corridors that stretch away often show up when something in waking life feels like it is taking longer than it should. Returning to school can point to an old feeling of being tested.</p><button class="listen">▶ Listen</button></div>
+</div>
+<section><h2>How it works</h2><div class="grid three">
+<div class="step"><b>Speak or type</b>Tell it the dream while it is fresh, in your own words.</div>
+<div class="step"><b>Read the meaning</b>Symbols, feelings and possible links to your life, in plain language.</div>
+<div class="step"><b>Listen back</b>Hear your interpretation read aloud, perfect for half-awake mornings.</div>
+</div></section>
+<section><h2>Common dream themes</h2><div class="themes"><span>Falling</span><span>Being chased</span><span>Teeth falling out</span><span>Flying</span><span>Water</span><span>Exams</span><span>Lost places</span><span>Old friends</span></div></section>
+<section><h2>Questions</h2><div style="max-width:640px;margin:0 auto">
+<details><summary>Is it really free?</summary><p>Yes. If it helps, you can buy me a coffee, but nothing is locked.</p></details>
+<details><summary>Do you keep my dreams?</summary><p>No. Your dream is sent for interpretation and not saved.</p></details>
+<details><summary>Is this a real diagnosis?</summary><p>No. It offers possible meanings for reflection, not medical or psychological advice.</p></details>
+<details><summary>Can I speak instead of typing?</summary><p>Yes, tap the microphone on any phone or browser that supports speech input.</p></details>
+</div></section>
+<section><a class="cof" href="https://buy.stripe.com/9B6cMX2TT3tPaFi0UcaAw00">☕ Enjoyed it? Buy me a $5 coffee</a></section>
+<footer><a class="badge" href="#">✦ Built for 30 Products 30 Days</a><p>© 2026 dreamanalyser.com · For reflection, not advice</p></footer>
+</div></div>
+
+<!-- ===== B ===== -->
+<div class="v b" id="v-journal">
+<div class="wrap">
+<nav><span class="logo">Dream Analyser</span><a class="l" href="#b-try">Write a dream</a></nav>
+<div class="date"><span>The morning edition of your subconscious</span><span>Free · Private · Read aloud</span></div>
+<div class="hero">
+<div><h1>Write down last night. <i>Understand it</i> this morning.</h1>
+<p class="lead">A quiet place to record a dream and read a thoughtful interpretation of what it might mean. Speak it if your hands are still sleepy.</p></div>
+<div id="b-try"><div class="page"><label>Dream journal, today</label><textarea placeholder="I was swimming in a lake that turned into my grandmother's kitchen…" aria-label="Describe your dream"></textarea></div>
+<div class="row" style="margin-top:12px"><button class="ib mic">● Speak</button><button class="go">Interpret</button></div>
+<div class="res"><h3>A lake becoming a kitchen</h3><p>Water often stands for emotion, and a grandparent's kitchen for comfort and memory. Together they may suggest feelings settling into something familiar and safe.</p><button class="listen">Listen to this reading →</button></div></div>
+</div>
+<section><h2>How it works</h2><ol>
+<li><div><b>Record it.</b> Type or speak the dream as soon as you wake.</div></li>
+<li><div><b>Read it.</b> Get an interpretation of the symbols, moods and story.</div></li>
+<li><div><b>Hear it.</b> Have the reading spoken aloud by your browser.</div></li>
+</ol></section>
+<section><h2>An index of common themes</h2><ul class="ix">
+<li>Falling <span>control</span></li><li>Being chased <span>avoidance</span></li><li>Teeth <span>confidence</span></li><li>Flying <span>freedom</span></li><li>Water <span>emotion</span></li><li>Houses <span>the self</span></li><li>Exams <span>pressure</span></li><li>The dead <span>memory</span></li>
+</ul></section>
+<section><h2>Frequently asked</h2>
+<details><summary>Is it free?</summary><p>Completely. A small coffee keeps it running, if you like it.</p></details>
+<details><summary>Is my dream saved anywhere?</summary><p>No. Nothing is stored after your interpretation is written.</p></details>
+<details><summary>How accurate is it?</summary><p>Dreams are personal. Read it as one possible view, for reflection and not as advice.</p></details>
+<details><summary>Does it work on my phone?</summary><p>Yes. It was designed for the phone on your bedside table first.</p></details>
+</section>
+<section><div class="cof"><b style="font-size:22px">Support an independent maker</b><span>Dream Analyser is free and ad free. If it gave you something to think about, a coffee helps.</span><a href="https://buy.stripe.com/9B6cMX2TT3tPaFi0UcaAw00">Buy me a coffee, $5</a></div></section>
+<footer><a class="badge" href="#">30 Products 30 Days</a><span>© 2026 dreamanalyser.com</span></footer>
+</div></div>
+
+<!-- ===== C ===== -->
+<div class="v c" id="v-poster">
+<div class="wrap">
+<nav><span class="logo">DREAM ANALYSER</span><a class="pill" href="#c-try">Go!</a></nav>
+<div class="hero" id="c-try">
+<svg class="shapes" viewBox="0 0 200 200" aria-hidden="true"><circle cx="120" cy="80" r="62" fill="#ffe14d" stroke="#1d0b4a" stroke-width="6"/><circle cx="148" cy="62" r="52" fill="#5b2bd9"/><path d="M40 150l12 26 28 4-20 19 5 28-25-14-25 14 5-28-20-19 28-4z" fill="#ff6b6b" stroke="#1d0b4a" stroke-width="6" transform="translate(10 -40) scale(.8)"/><circle cx="60" cy="40" r="10" fill="#fff"/><circle cx="185" cy="160" r="7" fill="#fff"/></svg>
+<h1>Weird dream? <span>Let's decode it.</span></h1>
+<div class="bubble"><textarea placeholder="So I was a giraffe at a job interview…" aria-label="Describe your dream"></textarea>
+<div class="row"><button class="ib mic" aria-label="Speak your dream">MIC</button><button class="go">Decode it →</button></div></div>
+<div class="res"><h3>Giraffe at an interview 🦒</h3><p>Standing head and shoulders above everyone in a test setting can mean you feel noticed, maybe exposed, at a moment where you want to impress. Long neck, big ambitions.</p><button class="listen">▶ Read it to me</button></div>
+</div></div>
+<section class="band1"><div class="wrap"><h2>Three taps. That's it.</h2><div class="grid three">
+<div class="step"><b>1</b><h3 style="margin:0 0 4px">Spill it</h3>Type it or just talk.</div>
+<div class="step"><b>2</b><h3 style="margin:0 0 4px">Decode it</h3>Get the meaning in seconds.</div>
+<div class="step"><b>3</b><h3 style="margin:0 0 4px">Hear it</h3>Your phone reads it out loud.</div>
+</div></div></section>
+<section class="band2"><div class="wrap"><h2>Everyone's dreaming about…</h2><div class="themes"><span>Falling</span><span>Being chased</span><span>Teeth falling out</span><span>Flying</span><span>Naked in public</span><span>Ex partners</span><span>Missing the bus</span><span>Big waves</span></div></div></section>
+<section><div class="wrap"><h2>Quick questions</h2>
+<details><summary>Free?</summary><p>Yep. Totally free. Coffee tips welcome.</p></details>
+<details><summary>Do you save my dreams?</summary><p>Nope. Your weird stuff stays yours.</p></details>
+<details><summary>Is it science?</summary><p>It's for fun and reflection, not a diagnosis.</p></details>
+<details><summary>Can I talk to it?</summary><p>Yes, tap the mic and just tell it.</p></details>
+</div></section>
+<section class="band1"><div class="wrap cof"><h2 style="margin:0">Fuel the dream machine</h2><a href="https://buy.stripe.com/9B6cMX2TT3tPaFi0UcaAw00">☕ Buy me a $5 coffee</a></div></section>
+<section class="band3" style="padding-bottom:0"><div class="wrap"><footer><a class="badge" href="#">★ 30 Products 30 Days</a><span>© 2026 dreamanalyser.com</span></footer></div></section>
+</div>
+
+<script>{
+const views=['aurora','journal','poster'];
+const show=()=>{const h=location.hash.slice(1),v=views.includes(h)?h:'aurora';
+views.forEach(n=>document.getElementById('v-'+n).classList.toggle('on',n===v));
+document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v));};
+addEventListener('hashchange',()=>{show();scrollTo(0,0)});show();
+document.querySelectorAll('.v').forEach(v=>{
+ const r=v.querySelector('.res'),t=v.querySelector('textarea');
+ v.querySelector('.go').addEventListener('click',()=>{r.classList.add('on');r.scrollIntoView({behavior:'smooth',block:'nearest'})});
+ v.querySelector('.mic').addEventListener('click',e=>e.currentTarget.classList.toggle('on'));
+ v.querySelector('.listen').addEventListener('click',()=>{try{const u=new SpeechSynthesisUtterance(r.querySelector('p').textContent);speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}});
+ v.querySelectorAll('a[href^="#"]:not(.badge)').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();t.focus();t.scrollIntoView({behavior:'smooth',block:'center'})}));
+});
+}</script>
+</body></html>
