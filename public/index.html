@@ -28,13 +28,18 @@
 </head><body>
 <canvas id="stars" aria-hidden="true"></canvas>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-<header class="top"><span class="logo">🌙 Dream Analyser</span><a href="#try" class="navbtn">Analyse a dream</a></header>
+<header class="top"><a class="logo" href="/">🌙 Dream Analyser</a>
+<nav><a href="#how">How it works</a><a href="#themes">Dream themes</a><a href="#faq">FAQ</a></nav>
+<a href="#try" class="navbtn">Interpret my dream</a></header>
 <main>
 <section class="hero">
-<p class="eyebrow">Free dream interpreter</p>
-<h1>What was your dream <span class="grad">trying to tell you?</span></h1>
-<p class="lead">Speak or type what you remember. Get a thoughtful interpretation in seconds, and have it read aloud.</p>
+<p class="eyebrow">Dream interpretation</p>
+<h1>Tell me your dream.<br>Get a <em>clear</em> reading.</h1>
+<p class="lead">Speak or type what you remember. Dream Analyser names the symbols, reads the emotions, and links them to your waking life, in plain, balanced language.</p>
+<p class="ctas"><a class="btn-main" href="#try">Interpret my dream</a><a class="btn-sec" href="#how">How it works</a></p>
+<p class="trust">Free. No account. Your dream isn't saved.</p>
 <p id="counter" class="counter" hidden><strong id="count">0</strong> dreams analysed</p>
+
 <div id="try" class="card main">
 <textarea id="dream" rows="5" maxlength="4000" placeholder="Last night I was flying over a dark ocean..." aria-label="Your dream"></textarea>
 <div class="chips" aria-label="Try an example"><span>Try:</span>
@@ -63,16 +68,34 @@
 </section>
 </section>
 
-<section class="steps reveal">
-<h2 class="sh">How it works</h2>
-<div class="grid3">
-<div class="tile"><b>1</b><h3>Tell your dream</h3><p>Type it, or tap the mic and just talk. Rough memories are fine.</p></div>
-<div class="tile"><b>2</b><h3>Get an interpretation</h3><p>Symbols, emotions and possible links to your waking life, in about 20 seconds.</p></div>
-<div class="tile"><b>3</b><h3>Listen or reflect</h3><p>Have it read aloud, then rate how true it felt.</p></div>
+<section class="demo reveal" aria-label="Example reading">
+<h2 class="sh">See a reading in action</h2>
+<div class="demo-card">
+<div class="bubble you"><small>Your dream</small><span id="dtype"></span><i class="caret"></i></div>
+<div class="bubble ai" id="dres"><small>What it may mean</small><div class="lines"><u></u><u></u><u></u><u></u></div><p id="dtext"></p></div>
 </div>
 </section>
 
-<section class="symbols reveal">
+<section id="how" class="steps reveal">
+<h2 class="sh">Three steps, no sign-up</h2>
+<div class="grid3">
+<div class="tile"><b>1</b><h3>Tell</h3><p>Type your dream, or tap the mic and just talk. Rough, half-remembered dreams work fine.</p></div>
+<div class="tile"><b>2</b><h3>Interpret</h3><p>Get the main symbols, the emotions underneath, and what they could mean for your waking life.</p></div>
+<div class="tile"><b>3</b><h3>Listen and reflect</h3><p>Have the reading read aloud, then rate how true it felt. Each reading ends with one question to sit with.</p></div>
+</div>
+</section>
+
+<section class="reveal">
+<h2 class="sh">A reading you can follow</h2>
+<div class="grid2">
+<div class="feat"><span>🔮</span><h3>Symbols named</h3><p>Water, flying, houses, animals and more, each explained in context, not as a lookup table.</p></div>
+<div class="feat"><span>💭</span><h3>Emotions read</h3><p>How the dream felt matters as much as what happened. The reading starts there.</p></div>
+<div class="feat"><span>🎧</span><h3>Read aloud</h3><p>Listen to your reading with your browser's own voice. Perfect before sleep or on the move.</p></div>
+<div class="feat"><span>🎤</span><h3>Speak your dream</h3><p>Capture it the moment you wake, before it fades. Your voice becomes text instantly.</p></div>
+</div>
+</section>
+
+<section id="themes" class="reveal">
 <h2 class="sh">Common dream themes</h2>
 <p class="sub">Tap one to start with it.</p>
 <div class="grid3">
@@ -85,16 +108,27 @@
 </div>
 </section>
 
-<section class="faq reveal">
+<section id="faq" class="faq reveal">
 <h2 class="sh">Good to know</h2>
-<details><summary>Is it free?</summary><p>Yes. If you enjoy it, you can buy me a coffee below.</p></details>
-<details><summary>Do you keep my dreams?</summary><p>No. Your dream is sent to an AI to write the interpretation and is not stored or linked to you.</p></details>
-<details><summary>Is this scientific?</summary><p>No. Dream meanings are subjective. Use it for reflection and fun, not medical or psychological advice.</p></details>
+<details><summary>Is it really free?</summary><p>Yes, with no account. If you enjoy it, you can buy me a coffee.</p></details>
+<details><summary>Do you save my dreams?</summary><p>No. Your dream is sent to Claude, an AI model from Anthropic, to write the reading. It isn't stored or linked to you.</p></details>
+<details><summary>Can I speak instead of typing?</summary><p>Yes, tap the mic. It uses your browser's built-in speech recognition, so it works best in Chrome, Edge and Safari.</p></details>
+<details><summary>Is this scientific?</summary><p>No. Dream meanings are subjective. Treat the reading as a prompt for reflection, not as fact or advice.</p></details>
+<details><summary>Is it fortune telling?</summary><p>No. It doesn't predict anything. It offers possible readings of your dream's symbols and emotions.</p></details>
 </section>
 
-<p class="note">For reflection and entertainment only, not medical or psychological advice. <a href="/privacy.html">Privacy</a></p>
+<section class="closing reveal">
+<h2>Ready when your dream is</h2>
+<p>It fades fast. Capture it now.</p>
+<a class="btn-main" href="#try">Interpret my dream</a>
+<div class="share">Share: <a href="https://www.threads.net/intent/post?text=Dream%20Analyser%3A%20free%20dream%20interpretations%20https%3A%2F%2Fdreamanalyser.com" target="_blank" rel="noopener">Threads</a> · <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fdreamanalyser.com" target="_blank" rel="noopener">Facebook</a> · <a href="https://x.com/intent/post?text=Dream%20Analyser%3A%20free%20dream%20interpretations&url=https%3A%2F%2Fdreamanalyser.com" target="_blank" rel="noopener">X</a></div>
 <a class="coffee" href="https://buy.stripe.com/9B6cMX2TT3tPaFi0UcaAw00" target="_blank" rel="noopener">☕ Enjoying it? Buy me a coffee · $5</a>
-<a class="badge" href="https://30products30days.com" target="_blank" rel="noopener">Part of 30 Products 30 Days</a>
+</section>
 </main>
+<footer>
+<p class="note">For reflection and entertainment only, not medical or psychological advice.</p>
+<p class="note"><a href="/privacy.html">Privacy</a> · Made by Mal Gordon</p>
+<a class="badge" href="https://30products30days.com" target="_blank" rel="noopener">Part of 30 Products 30 Days</a>
+</footer>
 <script src="/app.js"></script>
 </body></html>

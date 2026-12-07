@@ -89,3 +89,23 @@ document.querySelectorAll(".reveal").forEach((el) => io ? io.observe(el) : el.cl
   const draw = (t) => { x.clearRect(0, 0, w, h); for (const s of st) { x.globalAlpha = .35 + .65 * Math.abs(Math.sin(s.p + t / 1600)); x.fillStyle = "#fff"; x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.3); x.fill(); } if (!calm) requestAnimationFrame(draw); };
   addEventListener("resize", size); size(); requestAnimationFrame(draw);
 })();
+
+// Looping demo: types a dream, shows shimmer, then the reading
+(() => {
+  const dt = $("dtype"), res = $("dres"), tx = $("dtext"), lines = res.querySelector(".lines");
+  if (!dt) return;
+  const dream = "I was flying over a dark ocean, chased by a huge wave, but I wasn't scared.";
+  const read = "Flying points to freedom and a wider view of something weighing on you. The wave can stand for emotions that feel bigger than you, and your calm suggests growing confidence in handling them. What feels big in your life right now?";
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (calm) { dt.textContent = dream; lines.style.display = "none"; tx.textContent = read; return; }
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  let seen = false; new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { seen = true; o.disconnect(); } }).observe(res);
+  (async () => { for (;;) {
+    while (!seen) await wait(300);
+    dt.textContent = ""; tx.textContent = ""; lines.style.display = "none";
+    for (const ch of dream) { dt.textContent += ch; await wait(28); }
+    lines.style.display = "grid"; await wait(1300); lines.style.display = "none";
+    for (const w of read.split(" ")) { tx.textContent += (tx.textContent ? " " : "") + w; await wait(55); }
+    await wait(4500);
+  } })();
+})();
