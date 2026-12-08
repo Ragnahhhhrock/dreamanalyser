@@ -321,7 +321,7 @@ $("rsend").onclick = () => {
   const hero = document.querySelector(".hero"), sun = document.querySelector(".sun");
   const title = document.getElementById("title"), video = document.querySelector(".demo video");
   if (!hero || !sun || !title || !video) return;
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const still = matchMedia("(prefers-reduced-motion: reduce)"), wide = matchMedia("(min-width: 960px)");
   let range = 200, ticking = false;
   const set = () => {
     ticking = false;
@@ -331,7 +331,8 @@ $("rsend").onclick = () => {
   };
   const measure = () => {
     const h = hero.getBoundingClientRect(), t = title.getBoundingClientRect(), v = video.getBoundingClientRect();
-    const hz = v.top + v.height / 2 - h.top;
+    // horizon: mid video on mobile, just under the video on desktop
+    const hz = (wide.matches ? v.bottom + 8 : v.top + v.height / 2) - h.top;
     hero.style.setProperty("--hz", Math.round(hz) + "px");
     // radius reaches from the horizon to just above the headline, and the disc is at least as wide as the hero
     const sw = Math.max(2 * (hz - (t.top - h.top) + 24), h.width * 1.1);

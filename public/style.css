@@ -34,6 +34,7 @@ h2{font-size:clamp(30px,7vw,46px);line-height:1.04;margin:0 0 18px;text-wrap:bal
 .ground{display:none;position:absolute;z-index:-1;left:50%;top:var(--hz,0px);width:100vw;margin-left:-50vw;height:28px;background:var(--i)}
 .sr .ground{display:block}
 @media(min-width:760px){.ground{height:36px}}
+@media(min-width:960px){.sr .demo figcaption{color:var(--c);position:relative}}
 /* twelve concentric rings, outer first, each half the old thickness. Each ring is one flat colour, orange, white or yellow only; every ring is a full solid band with no gaps; a short arc in a lighter tint of the same colour (flat, no gradient) marks the spin. Neighbours spin in opposite directions. --h is the ring's hole as a share of its radius (the next ring in, plus a small gap). */
 .sun i{--f:calc(1 - var(--k)/12);--h:calc((11 - var(--k))/(12 - var(--k)));position:absolute;left:50%;top:50%;width:calc(var(--f)*100%);margin:calc(var(--f)*-50%) 0 0 calc(var(--f)*-50%);aspect-ratio:1;border-radius:50%;background:var(--g);-webkit-mask:radial-gradient(closest-side,transparent calc(var(--h)*100% + 1.6%),#000 calc(var(--h)*100% + 1.8%));mask:radial-gradient(closest-side,transparent calc(var(--h)*100% + 1.6%),#000 calc(var(--h)*100% + 1.8%));animation:spin calc(24s + var(--k)*4s) linear infinite}
 .sun i:nth-child(even){--d:-1}
