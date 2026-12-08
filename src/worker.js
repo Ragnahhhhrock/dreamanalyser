@@ -1,6 +1,7 @@
 // Dream Analyser Worker: POST /api/interpret { dream: string } -> { analysis: string }
 // Secret: ANTHROPIC_API_KEY (wrangler secret put ANTHROPIC_API_KEY)
 //        POST /api/transcribe <audio bytes> -> { text } (Workers AI binding AI)
+//        GET  /api/tts?t=<text> -> audio/mpeg (Workers AI Deepgram Aura; used for read aloud on iOS)
 const MODEL = "claude-sonnet-5-5";
 const MAX_CHARS = 4000;
 const LIMIT_PER_MIN = 5;
@@ -43,6 +44,29 @@ async function transcribe(request, env) {
   }
 }
 
+// Read aloud audio for iOS, where speechSynthesis is unreliable. GET so the <audio> element can
+// load it directly and play() inside the tap (keeps iOS's user-gesture rule happy).
+const MAX_TTS = 3000;
+const ttsHits = new Map();
+async function tts(request, env) {
+  if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
+  const text = (new URL(request.url).searchParams.get("t") || "").trim().slice(0, MAX_TTS);
+  if (!text) return json({ error: "No text" }, 400);
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  const now = Date.now();
+  const recent = (ttsHits.get(ip) || []).filter((t) => now - t < 60000);
+  if (recent.length >= 10) return json({ error: "Too many requests. Please wait a minute." }, 429);
+  recent.push(now); ttsHits.set(ip, recent);
+  try {
+    const res = await env.AI.run("@cf/deepgram/aura-1", { text, speaker: "asteria", encoding: "mp3" }, { returnRawResponse: true });
+    if (!res.ok) throw new Error("aura " + res.status);
+    return new Response(res.body, { headers: { "content-type": "audio/mpeg", "cache-control": "private, max-age=3600" } });
+  } catch (e) {
+    console.log("tts failed", e && e.message);
+    return json({ error: "Read aloud is unavailable right now." }, 502);
+  }
+}
+
 // Durable Object (SQLite-backed) holding the global count of dreams analysed.
 export class Counter {
   constructor(state) { this.state = state; }
@@ -79,6 +103,7 @@ export default {
     }
     if (url.pathname === "/" || url.pathname === "/index.html") return home(request, env);
     if (url.pathname === "/api/transcribe") return transcribe(request, env);
+    if (url.pathname === "/api/tts") return tts(request, env);
     if (url.pathname !== "/api/interpret") return env.ASSETS.fetch(request);
     if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
