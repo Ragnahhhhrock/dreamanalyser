@@ -20,7 +20,7 @@ h2{font-size:clamp(30px,7vw,46px);line-height:1.04;margin:0 0 18px;text-wrap:bal
 .stat-l{font-weight:700;font-size:clamp(17px,4.6vw,22px);line-height:1.1;text-transform:uppercase;letter-spacing:.04em}
 .stat-l br{display:none}
 @media(min-width:560px){.stat{display:inline-flex;flex-direction:row;align-items:center;gap:18px}.stat-l br{display:inline}.stat-l{height:2.2em}}
-/* scroll sunrise: the sun's base starts at the bottom of the demo video and rises with scroll until it fills the area behind the headline. JS adds .sr to .hero and sets --hz (hero top to video bottom, px), --rise (video bottom to headline bottom, px) and --p (0..1). Absolute + clipped, so no layout shift. Reduced motion: --p is 1 (fully risen) and nothing spins. */
+/* scroll sunrise: a full sun sits half below a fixed horizon at the bottom of the demo video and rises with scroll until its whole disc sits above the horizon, behind the headline. JS adds .sr to .hero and sets --hz (hero top to video bottom, px), --gh (ground height, px) and --p (0..1). Absolute + clipped, so no layout shift. Reduced motion: --p is 1 (fully risen) and nothing spins. */
 .top{overflow-x:clip}
 .nav,.px .top>.w.nav{position:relative;z-index:2}
 .hero{position:relative;isolation:isolate}
@@ -29,9 +29,12 @@ h2{font-size:clamp(30px,7vw,46px);line-height:1.04;margin:0 0 18px;text-wrap:bal
 .tag{position:relative}.tag span{background:var(--c);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:1px 6px;border-radius:3px;line-height:1.75}
 .sun{--sw:min(190vw,900px);display:none;position:absolute;z-index:-1;left:50%;top:0;width:var(--sw);margin-left:calc(var(--sw)/-2);height:var(--hz,0px);overflow:hidden;pointer-events:none}
 .sr .sun{display:block}
-.disc{position:absolute;left:0;bottom:0;width:100%;aspect-ratio:2/1;overflow:hidden;transform:translate3d(0,calc(var(--p,1)*var(--rise,0px)*-1),0);will-change:transform}
+.disc{position:absolute;left:0;top:calc(var(--hz,0px) - var(--sw)/2);width:100%;aspect-ratio:1;transform:translate3d(0,calc(var(--p,1)*var(--sw)/-2),0);will-change:transform}
+/* fixed horizon: a solid ink ground from the video's base down past its caption. It never moves; the sun rises from behind it. */
+.ground{display:none;position:absolute;z-index:-1;left:50%;top:var(--hz,0px);width:100vw;margin-left:-50vw;height:var(--gh,40px);background:var(--i)}
+.sr .ground{display:block}.sr .demo figcaption{color:var(--c);position:relative}
 /* six concentric rings, outer first, each flat and two-tone (alternating segments, no stripes, borders or shading); neighbours spin in opposite directions */
-.sun i{--f:calc(1 - var(--k)/6);--n:15deg;position:absolute;left:50%;bottom:calc(var(--f)*-100%);width:calc(var(--f)*100%);margin-left:calc(var(--f)*-50%);aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(var(--a) 0 var(--n),var(--b) 0 calc(var(--n)*2));animation:spin calc(50s + var(--k)*8s) linear infinite}
+.sun i{--f:calc(1 - var(--k)/6);--n:15deg;position:absolute;left:50%;top:50%;width:calc(var(--f)*100%);margin:calc(var(--f)*-50%) 0 0 calc(var(--f)*-50%);aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(var(--a) 0 var(--n),var(--b) 0 calc(var(--n)*2));animation:spin calc(50s + var(--k)*8s) linear infinite}
 .sun i:nth-child(even){--d:-1}
 .sun i:nth-child(1){--a:#1f6b66;--b:#ffb627;--n:10deg}
 .sun i:nth-child(2){--a:#1a0f0a;--b:#e8452c;--n:12deg}
@@ -83,7 +86,7 @@ input[type=range]{width:100%;accent-color:var(--t);height:32px}
 .band{background:var(--c);padding-bottom:20px}
 section{padding-top:48px}
 .g{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:760px){.g{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{max-width:1040px}.sun{--sw:min(150vw,1100px)}}
+@media(min-width:760px){.g{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{max-width:1040px}.sun{--sw:min(150vw,1200px)}}
 .stp{border:3px solid var(--i);border-radius:6px;padding:18px;background:#fff}
 .stp b{display:block;font-family:'Young Serif',serif;font-weight:400;font-size:22px;color:var(--t)}
 .themes{display:flex;flex-wrap:wrap;gap:8px}
