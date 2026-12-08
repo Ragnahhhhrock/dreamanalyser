@@ -201,23 +201,74 @@ $("rsend").onclick = () => {
   v.addEventListener("play", () => track("demo_play"), { once: true });
 })();
 
-// Typewriter hero title (text stays in the HTML; no layout shift; skipped for reduced motion)
+// Hero headline: eight animated headlines play in turn on a loop (text stays in the HTML for SEO;
+// min-height is set to the tallest variant so the hero never jumps; reduced motion keeps the static headline)
 (() => {
   const h = document.getElementById("title");
   if (!h || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   window.twStarted = true;
-  const text = h.textContent;
-  h.setAttribute("aria-label", text);
-  h.innerHTML = [...text].map(c => c === " " ? " " : `<span class="ch" aria-hidden="true">${c}</span>`).join("");
-  const chars = [...h.querySelectorAll(".ch")];
-  const cur = document.createElement("span"); cur.className = "cur"; cur.setAttribute("aria-hidden", "true");
-  let i = 0;
-  const step = () => {
-    if (i >= chars.length) { setTimeout(() => cur.remove(), 2400); return; }
-    const c = chars[i++]; c.classList.add("on"); c.appendChild(cur);
-    setTimeout(step, /[.]/.test(c.textContent) ? 320 : 55 + Math.random() * 45);
+  const base = h.textContent.trim();
+  h.setAttribute("aria-label", base);
+  const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const letters = (s, cls) => s.split(" ").map(w => `<span class="hw">${[...w].map(c => `<span class="${cls}">${esc(c)}</span>`).join("")}</span>`).join(" ");
+  const ROT = ["falling?", "flying?", "late?", "being chased?", "back at school?"];
+  const HOLD = 3200;
+  let timers = [];
+  const at = (f, ms) => timers.push(setTimeout(f, ms));
+  const V = [
+    { cls: "hx-tw", html: () => letters(base, "ch"), run(next) {
+      const chars = [...h.querySelectorAll(".ch")], cur = document.createElement("span");
+      cur.className = "cur"; let t = 300;
+      chars.forEach(c => { at(() => { c.classList.add("on"); c.appendChild(cur); }, t); t += /[.]/.test(c.textContent) ? 320 : 55 + Math.random() * 45; });
+      at(() => cur.remove(), t + 1800); at(next, t + HOLD);
+    } },
+    { cls: "hx-rise", html: () => ["Wake up.", "Write it down.", "Work it out."].map((t, i) => `<span class="mask"><span style="animation-delay:${0.15 + i * 0.45}s">${esc(t)}</span></span>`).join(""), run(next) { at(next, 1600 + HOLD); } },
+    { cls: "hx-wipe", html: () => esc("Every dream has a morning after."), run(next) { at(next, 1600 + HOLD); } },
+    { cls: "hx-rot", html: () => `Dreamt you were <span class="rot">${ROT.map((r, i) => `<i${i ? "" : ' class="on"'}>${esc(r)}</i>`).join("")}</span>`, run(next) {
+      const I = [...h.querySelectorAll(".rot i")], R = h.querySelector(".rot"); let n = 0;
+      const fit = () => { R.style.width = I[n].offsetWidth + "px"; }; fit();
+      const tick = () => {
+        I[n].className = "out"; n++; I[n].className = "on"; fit();
+        const k = n; at(() => I.forEach((x, j) => { if (j !== k) x.className = ""; }), 460);
+        if (n < I.length - 1) at(tick, 1700); else at(next, 2600);
+      };
+      at(tick, 1700);
+    } },
+    { cls: "hx-drop", html: () => letters("What was that dream about?", "lt"), run(next) {
+      const L = h.querySelectorAll(".lt"); L.forEach((l, i) => { l.style.animationDelay = (0.1 + i * 0.045) + "s"; });
+      at(next, L.length * 45 + 700 + HOLD);
+    } },
+    { cls: "hx-fill", html: () => esc("Bring your dream into the daylight."), run(next) { at(next, 2600 + HOLD); } },
+    { cls: "hx-never", html: () => `It was <span class="ins"></span><span class="cur" hidden></span>just a dream.`, run(next) {
+      const ins = h.querySelector(".ins"), cur = h.querySelector(".cur");
+      at(() => { cur.hidden = false; }, 900);
+      [..."never "].forEach((c, i) => at(() => { ins.textContent += c; }, 1500 + i * 110));
+      at(() => { cur.hidden = true; }, 3000); at(next, 2300 + HOLD);
+    } },
+    { cls: "hx-stamp", html: () => ["Dreamt", "it?", "Decode", "it."].map((w, i) => `<span class="hw" style="animation-delay:${0.15 + i * 0.32}s;--r:${[-2, 1.5, -1, 2][i]}deg">${esc(w)}</span>`).join(" "), run(next) { at(next, 1600 + HOLD); } }
+  ];
+  // Reserve the tallest variant's height so the page below never moves.
+  const measure = () => {
+    const m = h.cloneNode(false); m.removeAttribute("id"); m.removeAttribute("aria-label");
+    m.setAttribute("aria-hidden", "true");
+    m.style.cssText = `position:absolute;visibility:hidden;left:0;top:0;width:${h.clientWidth}px;min-height:0`;
+    h.parentNode.appendChild(m);
+    let max = 0;
+    V.forEach(v => { m.className = "hx-final " + v.cls; m.innerHTML = v.html(); max = Math.max(max, m.offsetHeight); });
+    m.remove(); h.style.minHeight = max + "px";
   };
-  if (!chars.length) return; chars[0].before(cur); setTimeout(step, 300);
+  let i = 0;
+  const show = () => {
+    timers.forEach(clearTimeout); timers = [];
+    const v = V[i];
+    h.className = v.cls; h.innerHTML = `<span class="hx" aria-hidden="true">${v.html()}</span>`;
+    document.documentElement.classList.remove("tw");
+    v.run(() => { h.classList.add("hx-out"); at(() => { i = (i + 1) % V.length; show(); }, 380); });
+  };
+  measure(); show();
+  if (document.fonts) document.fonts.ready.then(measure);
+  let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(measure, 150); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { timers.forEach(clearTimeout); timers = []; } else show(); });
 })();
 
 // Desktop parallax sunrise: the striped sun rises from behind the input card as you scroll.
