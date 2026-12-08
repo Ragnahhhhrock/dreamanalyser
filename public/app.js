@@ -379,60 +379,43 @@ $("rsend").onclick = () => {
   document.addEventListener("visibilitychange", () => { if (document.hidden) { timers.forEach(clearTimeout); timers = []; } else show(); });
 })();
 
-// Scroll sunrise (all widths): a half sun pops up from behind a fixed horizon bar at the middle of
-// the demo video as you scroll, until its half-disc fills the area behind the headline.
-// Reduced motion: shown risen.
+// Scroll sunrise (all widths): one solid round sun rises from behind the cloud bank on the horizon
+// (the middle of the demo video) as you scroll, and settles near the top of the screen.
+// The sky's blue bands on .top end at the same horizon. Reduced motion: shown risen.
 (() => {
-  const hero = document.querySelector(".hero"), sun = document.querySelector(".sun");
+  const top = document.querySelector(".top"), hero = document.querySelector(".hero"), sun = document.querySelector(".sun");
   const title = document.getElementById("title"), video = document.querySelector(".demo video");
-  if (!hero || !sun || !title || !video) return;
-  const still = matchMedia("(prefers-reduced-motion: reduce)"), wide = matchMedia("(min-width: 960px)");
-  let range = 200, ticking = false;
+  if (!top || !hero || !sun || !title || !video) return;
+  const still = matchMedia("(prefers-reduced-motion: reduce)"), wide = matchMedia("(min-width: 760px)");
+  let range = 300, start = 0, heroY = 0, ticking = false;
   const set = () => {
     ticking = false;
     const x = still.matches ? 1 : Math.min(1, Math.max(0, scrollY / range));
-    const p = 1 - Math.pow(1 - x, 3); // ease out: pops up quickly, settles on the horizon
+    const p = 1 - Math.pow(1 - x, 2);
+    // risen: the sun's top sits just under the top of the screen; reduced motion parks it behind the headline
+    const goal = still.matches ? title.offsetTop : Math.max(scrollY - heroY, 0) + innerHeight * (wide.matches ? 0.04 : 0.02);
     hero.style.setProperty("--p", p.toFixed(4));
+    hero.style.setProperty("--sy", Math.round(start + (goal - start) * p) + "px");
   };
   const measure = () => {
-    const h = hero.getBoundingClientRect(), t = title.getBoundingClientRect(), v = video.getBoundingClientRect();
-    // horizon: mid video on mobile, just under the video on desktop
-    const hz = (wide.matches ? v.bottom + 8 : v.top + v.height / 2) - h.top;
+    const tr = top.getBoundingClientRect(), h = hero.getBoundingClientRect(), v = video.getBoundingClientRect();
+    heroY = h.top + scrollY;
+    const hz = v.top + v.height / 2 - h.top;
     hero.style.setProperty("--hz", Math.round(hz) + "px");
-    // radius reaches from the horizon to just above the headline, and the disc is at least as wide as the hero
-    const sw = Math.max(2 * (hz - (t.top - h.top) + 24), h.width * 1.1);
-    sun.style.setProperty("--sw", Math.round(sw) + "px");
-    // finish rising while the headline is still on screen
-    range = Math.max(160, t.top + scrollY + t.height * 0.6);
+    top.style.setProperty("--hzt", Math.round(v.top + v.height / 2 - tr.top) + "px");
+    // .sun spans the full viewport width: desktop sun sits right of centre, mobile sun is centred
+    const w = document.documentElement.clientWidth, sz = wide.matches ? Math.min(470, w * 0.42) : Math.min(320, w * 0.82);
+    const sx = wide.matches ? w / 2 + Math.min(w * 0.06, 80) : (w - sz) / 2;
+    hero.style.setProperty("--sz", Math.round(sz) + "px");
+    hero.style.setProperty("--sx", Math.round(sx) + "px");
+    start = hz + 8;
+    range = Math.max(200, innerHeight * 0.45);
     hero.classList.add("sr"); set();
   };
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(set); } }, { passive: true });
   new ResizeObserver(measure).observe(hero);
+  addEventListener("resize", measure);
   still.addEventListener("change", set);
   if (document.fonts) document.fonts.ready.then(measure);
   measure();
-})();
-
-// Desktop parallax clouds behind the hero.
-(() => {
-  const mq = matchMedia("(min-width: 960px) and (prefers-reduced-motion: no-preference)");
-  const root = document.documentElement;
-  let ticking = false;
-  const update = () => {
-    ticking = false;
-    const p = Math.min(1, Math.max(0, scrollY / innerHeight));
-    root.style.setProperty("--sp", p.toFixed(4));
-    root.style.setProperty("--y", Math.round(scrollY) + "px");
-  };
-  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
-  const apply = () => {
-    if (mq.matches) {
-      root.classList.add("px"); update();
-      addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll);
-    } else {
-      root.classList.remove("px"); root.style.removeProperty("--sp"); root.style.removeProperty("--y");
-      removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll);
-    }
-  };
-  mq.addEventListener("change", apply); apply();
 })();

@@ -1,12 +1,12 @@
-/* Dawn: tomato sky, cream paper, ink outlines, saffron sun */
+/* Clear day: flat bands of blue sky, cream paper clouds, ink outlines, one solid saffron sun */
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%}
-:root{--t:#e8452c;--c:#fff4e0;--i:#1a0f0a;--s:#ffb627}
+:root{--t:#1f6fd1;--c:#fff4e0;--i:#1a0f0a;--s:#ffb627;--s1:#1f6fd1;--s2:#3a8ae0;--s3:#5fa5ec;--s4:#8ec4f6}
 body{background:var(--t);color:var(--i);font:16px/1.55 'Instrument Sans',system-ui,-apple-system,sans-serif;overflow-x:clip}
 .w{max-width:1040px;margin:0 auto;padding:0 max(5vw,18px)}
 .nav{display:flex;justify-content:space-between;align-items:center;padding-top:max(16px,env(safe-area-inset-top));padding-bottom:16px}
 .logo,h1,h2{font-family:'Young Serif',Georgia,serif;font-weight:400}
-.logo{font-size:20px;text-decoration:none;color:var(--i);white-space:nowrap}
+.logo{font-size:20px;text-decoration:none;color:var(--c);white-space:nowrap}
 .pill{background:var(--i);color:var(--c);text-decoration:none;font-weight:700;padding:10px 16px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
 .hero{padding-bottom:36px;max-width:680px}
 h1{font-size:clamp(44px,11vw,84px);line-height:1;letter-spacing:-.02em;color:var(--c);margin:16px 0 14px;text-wrap:balance}
@@ -23,46 +23,31 @@ h2{font-size:clamp(30px,7vw,46px);line-height:1.04;margin:0 0 18px;text-wrap:bal
 .stat-l{font-weight:700;font-size:clamp(17px,4.6vw,22px);line-height:1.1;text-transform:uppercase;letter-spacing:.04em}
 .stat-l br{display:none}
 @media(min-width:560px){.stat{display:inline-flex;flex-direction:row;align-items:center;gap:18px}.stat-l br{display:inline}.stat-l{height:2.2em}}
-/* scroll sunrise: a half sun (only the disc above the horizon shows) pops up from behind a fixed horizon at the middle of the demo video as you scroll. JS adds .sr to .hero and sets --hz (hero top to horizon, px), --p (0..1, eased) and the sun's --sw so the risen half covers the headline. Absolute + clipped, so no layout shift. Reduced motion: shown risen, nothing spins. */
-.top{overflow-x:clip}
-.nav,.px .top>.w.nav{position:relative;z-index:2}
+/* sky: .top is painted in four flat bands of blue from the page top down to the horizon (--hzt, set by JS at the middle of the demo video), then the deepest blue below. */
+.top{overflow-x:clip;background:linear-gradient(var(--s1) 0 calc(var(--hzt,100vh)*.28),var(--s2) 0 calc(var(--hzt,100vh)*.52),var(--s3) 0 calc(var(--hzt,100vh)*.74),var(--s4) 0 var(--hzt,100vh),var(--s1) 0)}
+.nav{position:relative;z-index:2}
 .hero{position:relative;isolation:isolate}
 .hh{position:relative}
 #title{position:relative;-webkit-text-stroke:.14em var(--i);paint-order:stroke fill;text-shadow:.05em .05em 0 var(--i)}
 .tag{position:relative}.tag span{background:var(--c);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:1px 6px;border-radius:3px;line-height:1.75}
-.sun{--sw:min(190vw,900px);display:none;position:absolute;z-index:-1;left:50%;top:0;width:var(--sw);margin-left:calc(var(--sw)/-2);height:var(--hz,0px);overflow:hidden;pointer-events:none}
+/* scroll sunrise: one solid round sun rises from behind the cloud bank on the horizon as you scroll, and settles near the top of the screen. JS adds .sr to .hero and sets --hz (hero top to horizon), --sz (sun size), --sx (left) and --sy (sun top). Clipped at the horizon, so no layout shift. Reduced motion: shown risen. */
+.sun{display:none;position:absolute;z-index:-1;left:50%;top:0;width:100vw;margin-left:-50vw;height:var(--hz,0px);overflow:hidden;pointer-events:none}
 .sr .sun{display:block}
-.disc{position:absolute;left:0;top:calc(var(--hz,0px) - var(--sw)/2);width:100%;aspect-ratio:1;transform:translate3d(0,calc((1 - var(--p,1))*var(--sw)/2),0);will-change:transform}
-/* fixed horizon: a solid ink bar across the page at the middle of the demo video. It never moves; the half sun pops up from behind it. */
-.ground{display:none;position:absolute;z-index:-1;left:50%;top:var(--hz,0px);width:100vw;margin-left:-50vw;height:28px;background:var(--i)}
-.sr .ground{display:block}
-/* clouds drift across the sky above the horizon on a slow loop. Back clouds sit behind the sun, front clouds in front of it (still behind the headline and video), so the rising sun pokes up between and through them; front clouds also sink a little as the sun rises. Each cloud: --x resting position with reduced motion, --b height above the horizon as a share of the sky, --w size, --t loop length, --o loop offset. */
+.disc{position:absolute;left:var(--sx,0px);top:0;width:var(--sz,300px);aspect-ratio:1;border-radius:50%;background:var(--s);border:3px solid var(--i);transform:translate3d(0,var(--sy,9999px),0);will-change:transform}
+/* clouds drift across the sky above the horizon on a slow loop. Back clouds sit behind the sun, front clouds and the horizon bank in front of it (still behind the headline and video), so the sun rises through them; front clouds sink a little as it rises. Each cloud: --x resting position with reduced motion, --b height above the horizon as a share of the sky, --w size, --t loop length, --o loop offset. */
 .clouds{display:none;position:absolute;left:50%;top:0;width:100vw;margin-left:-50vw;height:var(--hz,0px);overflow:hidden;pointer-events:none}
 .sr .clouds{display:block}
 .clouds.back{z-index:-2}.clouds.front{z-index:-1}
-.cl{position:absolute;left:0;bottom:var(--b);width:calc(var(--w)*110px);aspect-ratio:5/2;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80'><path d='M20 70a18 18 0 0 1 2-35a26 26 0 0 1 44-16a34 34 0 0 1 60 4a22 22 0 0 1 36 14a20 20 0 0 1 22 33z' fill='%231a0f0a' transform='translate(6 6)'/><path d='M20 70a18 18 0 0 1 2-35a26 26 0 0 1 44-16a34 34 0 0 1 60 4a22 22 0 0 1 36 14a20 20 0 0 1 22 33z' fill='%23fff4e0' stroke='%231a0f0a' stroke-width='3' stroke-linejoin='round'/></svg>") center/contain no-repeat;animation:drift var(--t) linear var(--o) infinite;will-change:transform}
+.cl,.bank i{position:absolute;left:0;bottom:var(--b);width:calc(var(--w)*110px);aspect-ratio:5/2;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80'><path d='M20 70a18 18 0 0 1 2-35a26 26 0 0 1 44-16a34 34 0 0 1 60 4a22 22 0 0 1 36 14a20 20 0 0 1 22 33z' fill='%231a0f0a' transform='translate(6 6)'/><path d='M20 70a18 18 0 0 1 2-35a26 26 0 0 1 44-16a34 34 0 0 1 60 4a22 22 0 0 1 36 14a20 20 0 0 1 22 33z' fill='%23fff4e0' stroke='%231a0f0a' stroke-width='3' stroke-linejoin='round'/></svg>") center/contain no-repeat}
+.cl{animation:drift var(--t) linear var(--o) infinite;will-change:transform}
 .front .cl{translate:0 calc(var(--p,1)*24px)}
 @keyframes drift{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
+/* the horizon: a row of overlapping clouds the sun rises from behind */
+.bank{position:absolute;left:-60px;right:-60px;bottom:-10px;height:70px;display:flex;align-items:flex-end}
+.bank i{position:relative;bottom:auto;flex:none;width:200px;margin-right:-40px;background-position:center bottom}
 @media(prefers-reduced-motion:reduce){.cl{left:var(--x)}}
 @media(min-width:760px){.cl{width:calc(var(--w)*190px)}}
-@media(min-width:760px){.ground{height:36px}}
-@media(min-width:960px){.sr .demo figcaption{color:var(--c);position:relative}}
-/* twelve concentric rings, outer first, each half the old thickness. Each ring is one flat colour, orange, white or yellow only; every ring is a full solid band with no gaps; a short arc in a lighter tint of the same colour (flat, no gradient) marks the spin. Neighbours spin in opposite directions. --h is the ring's hole as a share of its radius (the next ring in, plus a small gap). */
-.sun i{--f:calc(1 - var(--k)/12);--h:calc((11 - var(--k))/(12 - var(--k)));position:absolute;left:50%;top:50%;width:calc(var(--f)*100%);margin:calc(var(--f)*-50%) 0 0 calc(var(--f)*-50%);aspect-ratio:1;border-radius:50%;background:var(--g);-webkit-mask:radial-gradient(closest-side,transparent calc(var(--h)*100% + 1.6%),#000 calc(var(--h)*100% + 1.8%));mask:radial-gradient(closest-side,transparent calc(var(--h)*100% + 1.6%),#000 calc(var(--h)*100% + 1.8%));animation:spin calc(24s + var(--k)*4s) linear infinite}
-.sun i:nth-child(even){--d:-1}
-.sun i:nth-child(1){--g:conic-gradient(#ffb627 0 330deg,#ffd84d 0)}
-.sun i:nth-child(2){--g:conic-gradient(#fff4e0 0 335deg,#ffe2a8 0)}
-.sun i:nth-child(3){--g:conic-gradient(#ff8a1f 0 328deg,#ffa64d 0)}
-.sun i:nth-child(4){--g:conic-gradient(#ffd84d 0 340deg,#ffefa3 0)}
-.sun i:nth-child(5){--g:conic-gradient(#f26a1b 0 325deg,#ff8a1f 0)}
-.sun i:nth-child(6){--g:conic-gradient(#fff4e0 0 332deg,#ffe2a8 0)}
-.sun i:nth-child(7){--g:conic-gradient(#ffb627 0 330deg,#ffd84d 0)}
-.sun i:nth-child(8){--g:conic-gradient(#ff8a1f 0 335deg,#ffa64d 0)}
-.sun i:nth-child(9){--g:conic-gradient(#fff4e0 0 328deg,#ffe2a8 0)}
-.sun i:nth-child(10){--g:conic-gradient(#ffd84d 0 340deg,#ffefa3 0)}
-.sun i:nth-child(11){--g:conic-gradient(#f26a1b 0 325deg,#ff8a1f 0)}
-.sun i:nth-child(12){--g:conic-gradient(#ffb627 0 332deg,#ffd84d 0);-webkit-mask:none;mask:none}
-@keyframes spin{to{rotate:calc(var(--d,1)*360deg)}}
+.demo figcaption{color:var(--c);position:relative}
 .box{background:var(--c);border:3px solid var(--i);border-radius:6px;padding:16px;box-shadow:8px 8px 0 var(--i);position:relative}
 .res{margin-top:28px}
 .res h2{font-size:26px;margin-bottom:8px}
@@ -122,7 +107,7 @@ input[type=range]{width:100%;accent-color:var(--t);height:32px}
 .band{background:var(--c);padding-bottom:20px}
 section{padding-top:48px}
 .g{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:760px){.g{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{max-width:1040px}.sun{--sw:min(150vw,1200px)}}
+@media(min-width:760px){.g{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{max-width:1040px}}
 .stp{border:3px solid var(--i);border-radius:6px;padding:18px;background:#fff}
 .stp b{display:block;font-family:'Young Serif',serif;font-weight:400;font-size:22px;color:var(--t)}
 .themes{display:flex;flex-wrap:wrap;gap:8px}
@@ -162,13 +147,3 @@ footer a{color:inherit}
 .demo figcaption{font-size:.9rem;font-weight:700;margin-top:14px}
 @keyframes pulse{50%{opacity:.6}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-
-/* desktop parallax sunrise: JS adds .px and sets --sp (scroll progress 0..1: sun turns and sinks behind the headline) and --y (scrollY px). Mobile and reduced motion skip the scroll effect. */
-.sky{display:none}
-@media(min-width:960px) and (prefers-reduced-motion:no-preference){
-.px .top{position:relative;isolation:isolate;overflow:clip}
-.px .top>.w{position:relative;z-index:1}
-.px .sky{display:block;position:absolute;inset:0;z-index:0;pointer-events:none}
-.px .sky i{position:absolute;display:block;will-change:transform}
-.px .ring{left:50%;top:880px;width:1500px;height:1500px;margin-left:-750px;border-radius:50%;background:repeating-radial-gradient(circle,#ffb62724 0 40px,transparent 40px 80px);transform:translate3d(0,calc(var(--y,0px)*.35),0)}
-}
