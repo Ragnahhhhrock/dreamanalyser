@@ -22,7 +22,7 @@ Text is ink on cream or tomato, cream on tomato for the h1 only. Error text `#a3
 - Buttons: 52px min height, 14px radius; pills are 999px. Touch targets at least 44px.
 - Signature: the striped half-sun (repeating radial gradient, cream/saffron/tomato) rising behind the input.
 - Dream counter: saffron ticket card under the tagline, huge Young Serif number, counts up on load. Hidden until 10 dreams; the Worker injects the live count into the HTML so it never shifts layout. Preview with `?counter=preview` or `?counter=1234`.
-- Motion: the two-tone sun rings counter-rotate and the sun rises from the video base to behind the headline as you scroll; the counter counts up. All animation off under `prefers-reduced-motion`.
+- Motion: the two-tone sun rings counter-rotate and the full sun rises with scroll from behind a fixed ink horizon (the ground under the demo video) to behind the headline; the counter counts up. All animation off under `prefers-reduced-motion`.
 
 ## Voice
 Plain and warm. Headline: "Wake up. Write it down. Work it out." For reflection, not advice.

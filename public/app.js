@@ -296,8 +296,8 @@ $("rsend").onclick = () => {
   document.addEventListener("visibilitychange", () => { if (document.hidden) { timers.forEach(clearTimeout); timers = []; } else show(); });
 })();
 
-// Scroll sunrise (all widths): the sun's base starts at the bottom of the demo video and rises
-// with scroll until the sun fills the area behind the headline. Reduced motion: shown fully risen.
+// Scroll sunrise (all widths): the sun sits half below a fixed horizon (solid ground at the bottom of
+// the demo video) and rises with scroll until it fills the area behind the headline. Reduced motion: shown fully risen.
 (() => {
   const hero = document.querySelector(".hero"), sun = document.querySelector(".sun");
   const title = document.getElementById("title"), video = document.querySelector(".demo video");
@@ -311,9 +311,9 @@ $("rsend").onclick = () => {
   };
   const measure = () => {
     const h = hero.getBoundingClientRect(), t = title.getBoundingClientRect(), v = video.getBoundingClientRect();
-    const hz = v.bottom - h.top, base = t.bottom - h.top + 8;
+    const f = video.closest("figure").getBoundingClientRect(), hz = v.bottom - h.top;
     hero.style.setProperty("--hz", Math.round(hz) + "px");
-    hero.style.setProperty("--rise", Math.max(0, Math.round(hz - base)) + "px");
+    hero.style.setProperty("--gh", Math.round(f.bottom - v.bottom + 18) + "px");
     // finish rising while the headline is still on screen
     range = Math.max(160, t.top + scrollY + t.height * 0.6);
     hero.classList.add("sr"); set();
