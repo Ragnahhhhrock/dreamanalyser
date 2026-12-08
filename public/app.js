@@ -326,8 +326,9 @@ $("rsend").onclick = () => {
   document.addEventListener("visibilitychange", () => { if (document.hidden) { timers.forEach(clearTimeout); timers = []; } else show(); });
 })();
 
-// Scroll sunrise (all widths): the sun sits half below a fixed horizon (solid ground at the bottom of
-// the demo video) and rises with scroll until it fills the area behind the headline. Reduced motion: shown fully risen.
+// Scroll sunrise (all widths): a half sun pops up from behind a fixed horizon bar at the middle of
+// the demo video as you scroll, until its half-disc fills the area behind the headline.
+// Reduced motion: shown risen.
 (() => {
   const hero = document.querySelector(".hero"), sun = document.querySelector(".sun");
   const title = document.getElementById("title"), video = document.querySelector(".demo video");
@@ -336,14 +337,17 @@ $("rsend").onclick = () => {
   let range = 200, ticking = false;
   const set = () => {
     ticking = false;
-    const p = still.matches ? 1 : Math.min(1, Math.max(0, scrollY / range));
+    const x = still.matches ? 1 : Math.min(1, Math.max(0, scrollY / range));
+    const p = 1 - Math.pow(1 - x, 3); // ease out: pops up quickly, settles on the horizon
     hero.style.setProperty("--p", p.toFixed(4));
   };
   const measure = () => {
     const h = hero.getBoundingClientRect(), t = title.getBoundingClientRect(), v = video.getBoundingClientRect();
-    const f = video.closest("figure").getBoundingClientRect(), hz = v.bottom - h.top;
+    const hz = v.top + v.height / 2 - h.top;
     hero.style.setProperty("--hz", Math.round(hz) + "px");
-    hero.style.setProperty("--gh", Math.round(f.bottom - v.bottom + 18) + "px");
+    // radius reaches from the horizon to just above the headline, and the disc is at least as wide as the hero
+    const sw = Math.max(2 * (hz - (t.top - h.top) + 24), h.width * 1.1);
+    sun.style.setProperty("--sw", Math.round(sw) + "px");
     // finish rising while the headline is still on screen
     range = Math.max(160, t.top + scrollY + t.height * 0.6);
     hero.classList.add("sr"); set();
