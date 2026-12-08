@@ -256,7 +256,7 @@ $("rsend").onclick = () => {
   v.addEventListener("play", () => track("demo_play"), { once: true });
 })();
 
-// Hero headline: eight animated headlines play in turn on a loop (text stays in the HTML for SEO;
+// Hero headline: six animated headlines play in turn on a loop (text stays in the HTML for SEO;
 // min-height is set to the tallest variant so the hero never jumps; reduced motion keeps the static headline)
 (() => {
   const h = document.getElementById("title");
@@ -266,7 +266,6 @@ $("rsend").onclick = () => {
   h.setAttribute("aria-label", base);
   const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const letters = (s, cls) => s.split(" ").map(w => `<span class="hw">${[...w].map(c => `<span class="${cls}">${esc(c)}</span>`).join("")}</span>`).join(" ");
-  const ROT = ["falling?", "flying?", "late?", "being chased?", "back at school?"];
   const HOLD = 3200;
   let timers = [];
   const at = (f, ms) => timers.push(setTimeout(f, ms));
@@ -279,21 +278,10 @@ $("rsend").onclick = () => {
     } },
     { cls: "hx-rise", html: () => ["Wake up.", "Write it down.", "Work it out."].map((t, i) => `<span class="mask"><span style="animation-delay:${0.15 + i * 0.45}s">${esc(t)}</span></span>`).join(""), run(next) { at(next, 1600 + HOLD); } },
     { cls: "hx-wipe", html: () => esc("Every dream has a morning after."), run(next) { at(next, 1600 + HOLD); } },
-    { cls: "hx-rot", html: () => `Dreamt you were <span class="rot">${ROT.map((r, i) => `<i${i ? "" : ' class="on"'}>${esc(r)}</i>`).join("")}</span>`, run(next) {
-      const I = [...h.querySelectorAll(".rot i")], R = h.querySelector(".rot"); let n = 0;
-      const fit = () => { R.style.width = I[n].offsetWidth + "px"; }; fit();
-      const tick = () => {
-        I[n].className = "out"; n++; I[n].className = "on"; fit();
-        const k = n; at(() => I.forEach((x, j) => { if (j !== k) x.className = ""; }), 460);
-        if (n < I.length - 1) at(tick, 1700); else at(next, 2600);
-      };
-      at(tick, 1700);
-    } },
     { cls: "hx-drop", html: () => letters("What was that dream about?", "lt"), run(next) {
       const L = h.querySelectorAll(".lt"); L.forEach((l, i) => { l.style.animationDelay = (0.1 + i * 0.045) + "s"; });
       at(next, L.length * 45 + 700 + HOLD);
     } },
-    { cls: "hx-fill", html: () => esc("Bring your dream into the daylight."), run(next) { at(next, 2600 + HOLD); } },
     { cls: "hx-never", html: () => `It was <span class="ins"></span><span class="cur" hidden></span>just a dream.`, run(next) {
       const ins = h.querySelector(".ins"), cur = h.querySelector(".cur");
       at(() => { cur.hidden = false; }, 900);
