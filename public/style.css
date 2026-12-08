@@ -34,21 +34,21 @@ h2{font-size:clamp(30px,7vw,46px);line-height:1.04;margin:0 0 18px;text-wrap:bal
 .ground{display:none;position:absolute;z-index:-1;left:50%;top:var(--hz,0px);width:100vw;margin-left:-50vw;height:28px;background:var(--i)}
 .sr .ground{display:block}
 @media(min-width:760px){.ground{height:36px}}
-/* twelve concentric rings, outer first, each half the old thickness. Each ring is one flat colour, orange, white or yellow only; rings alternate between full solid bands and bands broken once (over 90% filled, one gap showing the sky) so the spin is visible. Neighbours spin in opposite directions. --h is the ring's hole as a share of its radius (the next ring in, plus a small gap). */
+/* twelve concentric rings, outer first, each half the old thickness. Each ring is one flat colour, orange, white or yellow only; every ring is a full solid band with no gaps; a short arc in a lighter tint of the same colour (flat, no gradient) marks the spin. Neighbours spin in opposite directions. --h is the ring's hole as a share of its radius (the next ring in, plus a small gap). */
 .sun i{--f:calc(1 - var(--k)/12);--h:calc((11 - var(--k))/(12 - var(--k)));position:absolute;left:50%;top:50%;width:calc(var(--f)*100%);margin:calc(var(--f)*-50%) 0 0 calc(var(--f)*-50%);aspect-ratio:1;border-radius:50%;background:var(--g);-webkit-mask:radial-gradient(closest-side,transparent calc(var(--h)*100% + 1.6%),#000 calc(var(--h)*100% + 1.8%));mask:radial-gradient(closest-side,transparent calc(var(--h)*100% + 1.6%),#000 calc(var(--h)*100% + 1.8%));animation:spin calc(24s + var(--k)*4s) linear infinite}
 .sun i:nth-child(even){--d:-1}
-.sun i:nth-child(1){--g:#ffb627}
-.sun i:nth-child(2){--g:conic-gradient(#fff4e0 0 330deg,transparent 0)}
-.sun i:nth-child(3){--g:#ff8a1f}
-.sun i:nth-child(4){--g:conic-gradient(#ffd84d 0 335deg,transparent 0)}
-.sun i:nth-child(5){--g:#f26a1b}
-.sun i:nth-child(6){--g:conic-gradient(#fff4e0 0 328deg,transparent 0)}
-.sun i:nth-child(7){--g:#ffb627}
-.sun i:nth-child(8){--g:conic-gradient(#ff8a1f 0 340deg,transparent 0)}
-.sun i:nth-child(9){--g:#fff4e0}
-.sun i:nth-child(10){--g:conic-gradient(#ffd84d 0 325deg,transparent 0)}
-.sun i:nth-child(11){--g:#f26a1b}
-.sun i:nth-child(12){--g:conic-gradient(#ffb627 0 332deg,transparent 0);-webkit-mask:none;mask:none}
+.sun i:nth-child(1){--g:conic-gradient(#ffb627 0 330deg,#ffd84d 0)}
+.sun i:nth-child(2){--g:conic-gradient(#fff4e0 0 335deg,#ffe2a8 0)}
+.sun i:nth-child(3){--g:conic-gradient(#ff8a1f 0 328deg,#ffa64d 0)}
+.sun i:nth-child(4){--g:conic-gradient(#ffd84d 0 340deg,#ffefa3 0)}
+.sun i:nth-child(5){--g:conic-gradient(#f26a1b 0 325deg,#ff8a1f 0)}
+.sun i:nth-child(6){--g:conic-gradient(#fff4e0 0 332deg,#ffe2a8 0)}
+.sun i:nth-child(7){--g:conic-gradient(#ffb627 0 330deg,#ffd84d 0)}
+.sun i:nth-child(8){--g:conic-gradient(#ff8a1f 0 335deg,#ffa64d 0)}
+.sun i:nth-child(9){--g:conic-gradient(#fff4e0 0 328deg,#ffe2a8 0)}
+.sun i:nth-child(10){--g:conic-gradient(#ffd84d 0 340deg,#ffefa3 0)}
+.sun i:nth-child(11){--g:conic-gradient(#f26a1b 0 325deg,#ff8a1f 0)}
+.sun i:nth-child(12){--g:conic-gradient(#ffb627 0 332deg,#ffd84d 0);-webkit-mask:none;mask:none}
 @keyframes spin{to{rotate:calc(var(--d,1)*360deg)}}
 .box{background:var(--c);border:3px solid var(--i);border-radius:6px;padding:16px;box-shadow:8px 8px 0 var(--i);position:relative}
 .res{margin-top:28px}
@@ -123,13 +123,8 @@ footer a{color:inherit}
 @keyframes hxup{from{transform:translateY(110%)}}
 .hx-wipe .hx{display:block;animation:hxwipe 1.6s .2s cubic-bezier(.3,.7,.2,1) both}
 @keyframes hxwipe{from{clip-path:inset(100% 0 -10% 0)}to{clip-path:inset(-10% 0 -10% 0)}}
-.hx-rot .rot{box-sizing:content-box;display:inline-grid;justify-items:start;vertical-align:bottom;overflow:hidden;background:var(--s);color:var(--i);border:3px solid var(--i);border-radius:6px;padding:0 .18em;box-shadow:4px 4px 0 var(--i);line-height:1.15;transition:width .35s}
-.hx-rot .rot i{font-style:normal;grid-area:1/1;transform:translateY(110%);transition:transform .45s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
-.hx-rot .rot i.on{transform:none}.hx-rot .rot i.out{transform:translateY(-110%)}
 .hx-drop .lt{display:inline-block;animation:hxdrop .6s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes hxdrop{from{opacity:0;transform:translateY(-.9em) rotate(-8deg)}}
-.hx-fill .hx{color:transparent;-webkit-text-stroke:1.5px var(--c);background:repeating-linear-gradient(180deg,var(--c) 0 5px,var(--s) 5px 10px) no-repeat bottom/100% 0%;-webkit-background-clip:text;background-clip:text;animation:hxfill 2.4s .2s cubic-bezier(.4,.1,.2,1) both;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-@keyframes hxfill{to{background-size:100% 100%}}
 .hx-never .ins{color:var(--s);white-space:nowrap}
 .hx-stamp .hw{animation:hxstamp .42s cubic-bezier(.5,0,.6,1.4) both}
 @keyframes hxstamp{from{opacity:0;transform:scale(2.4) rotate(-6deg)}to{opacity:1;transform:rotate(var(--r,0deg));text-shadow:4px 4px 0 var(--i)}}
