@@ -82,7 +82,7 @@ mic.onclick = () => {
 // The answer streams from the Worker, so the bar follows real progress (characters received against a
 // typical ~1,600 character answer), with a slow time-based creep so it never stalls, capped at 95% until done.
 const golabel = $("golabel");
-const GO = "What does it mean?", TYPICAL = 12, EXPECT = 1600, ERR_MARK = "\u0000ERR";
+const GO = "What does it mean?", TYPICAL = 10, EXPECT = 1600, ERR_MARK = "\u0000ERR";
 const STAGES = [[0, "Reading your dream"], [0.22, "Looking for symbols"], [0.5, "Finding the meaning"], [0.78, "Writing it up"]];
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let prog = null;
@@ -90,7 +90,7 @@ function progStart() {
   const t0 = performance.now(), st = { p: 0, chars: 0, stage: -1, slow: false, t0 };
   prog = st;
   go.disabled = true; go.classList.remove("done"); go.classList.add("busy"); go.setAttribute("aria-busy", "true");
-  note.textContent = `This usually takes about ${TYPICAL} seconds.`;
+  note.textContent = "This usually takes 5 to 10 seconds.";
   const tick = () => {
     if (prog !== st) return;
     const s = (performance.now() - t0) / 1000;
