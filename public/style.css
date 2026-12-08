@@ -33,15 +33,21 @@ h2{font-size:clamp(30px,7vw,46px);line-height:1.04;margin:0 0 18px;text-wrap:bal
 /* fixed horizon: a solid ink ground from the video's base down past its caption. It never moves; the sun rises from behind it. */
 .ground{display:none;position:absolute;z-index:-1;left:50%;top:var(--hz,0px);width:100vw;margin-left:-50vw;height:var(--gh,40px);background:var(--i)}
 .sr .ground{display:block}.sr .demo figcaption{color:var(--c);position:relative}
-/* six concentric rings, outer first. Each ring is one flat colour; some are full bands, some only partly filled (arcs with gaps that show the sky), so the spin is visible. Neighbours spin in opposite directions. --h is the ring's hole as a share of its radius (the next ring in, plus a small gap). */
-.sun i{--f:calc(1 - var(--k)/6);--h:calc((5 - var(--k))/(6 - var(--k)));position:absolute;left:50%;top:50%;width:calc(var(--f)*100%);margin:calc(var(--f)*-50%) 0 0 calc(var(--f)*-50%);aspect-ratio:1;border-radius:50%;background:var(--g);-webkit-mask:radial-gradient(closest-side,transparent calc(var(--h)*100% + 3%),#000 calc(var(--h)*100% + 3.2%));mask:radial-gradient(closest-side,transparent calc(var(--h)*100% + 3%),#000 calc(var(--h)*100% + 3.2%));animation:spin calc(26s + var(--k)*7s) linear infinite}
+/* twelve concentric rings, outer first, each half the old thickness. Each ring is one flat colour; some are full bands, some only partly filled (arcs with gaps that show the sky), so the spin is visible. Neighbours spin in opposite directions. --h is the ring's hole as a share of its radius (the next ring in, plus a small gap). */
+.sun i{--f:calc(1 - var(--k)/12);--h:calc((11 - var(--k))/(12 - var(--k)));position:absolute;left:50%;top:50%;width:calc(var(--f)*100%);margin:calc(var(--f)*-50%) 0 0 calc(var(--f)*-50%);aspect-ratio:1;border-radius:50%;background:var(--g);-webkit-mask:radial-gradient(closest-side,transparent calc(var(--h)*100% + 1.6%),#000 calc(var(--h)*100% + 1.8%));mask:radial-gradient(closest-side,transparent calc(var(--h)*100% + 1.6%),#000 calc(var(--h)*100% + 1.8%));animation:spin calc(24s + var(--k)*4s) linear infinite}
 .sun i:nth-child(even){--d:-1}
 .sun i:nth-child(1){--g:repeating-conic-gradient(#ffb627 0 80deg,transparent 0 120deg)}
 .sun i:nth-child(2){--g:#1f6b66}
 .sun i:nth-child(3){--g:conic-gradient(#fff4e0 0 250deg,transparent 0)}
 .sun i:nth-child(4){--g:repeating-conic-gradient(#1a0f0a 0 30deg,transparent 0 45deg)}
 .sun i:nth-child(5){--g:#c2305a}
-.sun i:nth-child(6){--g:conic-gradient(#ffb627 0 300deg,transparent 0);-webkit-mask:none;mask:none}
+.sun i:nth-child(6){--g:repeating-conic-gradient(#ffb627 0 150deg,transparent 0 180deg)}
+.sun i:nth-child(7){--g:#fff4e0}
+.sun i:nth-child(8){--g:repeating-conic-gradient(#1f6b66 0 20deg,transparent 0 30deg)}
+.sun i:nth-child(9){--g:#1a0f0a}
+.sun i:nth-child(10){--g:conic-gradient(#c2305a 0 200deg,transparent 0)}
+.sun i:nth-child(11){--g:repeating-conic-gradient(#fff4e0 0 60deg,transparent 0 90deg)}
+.sun i:nth-child(12){--g:conic-gradient(#ffb627 0 300deg,transparent 0);-webkit-mask:none;mask:none}
 @keyframes spin{to{rotate:calc(var(--d,1)*360deg)}}
 .box{background:var(--c);border:3px solid var(--i);border-radius:6px;padding:16px;box-shadow:8px 8px 0 var(--i);position:relative}
 .res{margin-top:28px}
