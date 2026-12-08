@@ -387,13 +387,13 @@ $("rsend").onclick = () => {
   const title = document.getElementById("title"), video = document.querySelector(".demo video");
   if (!top || !hero || !sun || !title || !video) return;
   const still = matchMedia("(prefers-reduced-motion: reduce)"), wide = matchMedia("(min-width: 760px)");
-  let range = 300, start = 0, heroY = 0, rays = 0, ticking = false;
+  let range = 300, start = 0, heroY = 0, ticking = false;
   const set = () => {
     ticking = false;
     const x = still.matches ? 1 : Math.min(1, Math.max(0, scrollY / range));
     const p = 1 - Math.pow(1 - x, 2);
-    // risen: the tips of the top rays sit just under the top of the screen; reduced motion parks it behind the headline
-    const goal = rays + (still.matches ? title.offsetTop : Math.max(scrollY - heroY, 0) + innerHeight * (wide.matches ? 0.04 : 0.02));
+    // risen: the sun's top sits just under the top of the screen; reduced motion parks it behind the headline
+    const goal = (still.matches ? title.offsetTop : Math.max(scrollY - heroY, 0) + innerHeight * (wide.matches ? 0.04 : 0.02));
     hero.style.setProperty("--p", p.toFixed(4));
     hero.style.setProperty("--sy", Math.round(start + (goal - start) * p) + "px");
   };
@@ -408,8 +408,7 @@ $("rsend").onclick = () => {
     const sx = wide.matches ? w / 2 + Math.min(w * 0.06, 80) : (w - sz) / 2;
     hero.style.setProperty("--sz", Math.round(sz) + "px");
     hero.style.setProperty("--sx", Math.round(sx) + "px");
-    rays = Math.round(sz * 0.3); // the rays reach 30% of the sun's size beyond the disc
-    start = hz + 8 + rays;
+    start = hz + 8;
     range = Math.max(200, innerHeight * 0.45);
     hero.classList.add("sr"); set();
   };
