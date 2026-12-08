@@ -387,7 +387,7 @@ $("rsend").onclick = () => {
   const title = document.getElementById("title"), video = document.querySelector(".demo video");
   if (!top || !hero || !sun || !title || !video) return;
   const still = matchMedia("(prefers-reduced-motion: reduce)"), wide = matchMedia("(min-width: 760px)");
-  let range = 300, start = 0, heroY = 0, ticking = false;
+  let range = 300, start = 0, heroY = 0, night = 0, ticking = false;
   const set = () => {
     ticking = false;
     const x = still.matches ? 1 : Math.min(1, Math.max(0, scrollY / range));
@@ -396,7 +396,32 @@ $("rsend").onclick = () => {
     const goal = (still.matches ? title.offsetTop : Math.max(scrollY - heroY, 0) + innerHeight * (wide.matches ? 0.04 : 0.02));
     hero.style.setProperty("--p", p.toFixed(4));
     hero.style.setProperty("--sy", Math.round(start + (goal - start) * p) + "px");
+    // night to day: the moon starts high in the sky and sinks behind the cloud bank as the sun rises
+    hero.style.setProperty("--my", Math.round(night + (start - night) * Math.min(1, p * 1.15)) + "px");
+    sky(still.matches ? 1 : p);
   };
+  // sky bands for night, dawn and day (top band first): night -> dawn over the first half of the rise, dawn -> day over the second
+  const NIGHT = ["#0a1838", "#0f2148", "#152b59", "#1c376b"], DAWN = ["#17407f", "#2f62ad", "#7fa3d6", "#ffc58a"], DAY = ["#1f6fd1", "#3a8ae0", "#5fa5ec", "#8ec4f6"];
+  const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  const mix = (a, b, k) => "rgb(" + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * k)).join(",") + ")";
+  const sky = (p) => {
+    const k = p < 0.5 ? p * 2 : (p - 0.5) * 2, from = p < 0.5 ? NIGHT : DAWN, to = p < 0.5 ? DAWN : DAY;
+    for (let i = 0; i < 4; i++) top.style.setProperty("--s" + (i + 1), mix(from[i], to[i], k));
+    top.style.setProperty("--nt", (1 - p).toFixed(3));
+    if (meta) meta.content = p < 0.5 ? NIGHT[0] : DAY[0];
+  };
+  const meta = document.querySelector('meta[name="theme-color"]');
+  // stars: a fixed scatter of cream dots and a few saffron twinkles in the upper sky
+  const stars = document.querySelector(".stars");
+  if (stars && !stars.children.length) {
+    let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < 46; i++) {
+      const s = document.createElement("i"), big = i % 6 === 0;
+      if (big) s.className = "big";
+      s.style.cssText = "--x:" + (rnd() * 98).toFixed(1) + "%;--y:" + (rnd() * 70).toFixed(1) + "%;--z:" + (big ? 14 + rnd() * 10 : 2 + rnd() * 3).toFixed(1) + "px;--t:" + (2 + rnd() * 3).toFixed(1) + "s;--o:-" + (rnd() * 4).toFixed(1) + "s";
+      stars.appendChild(s);
+    }
+  }
   const measure = () => {
     const tr = top.getBoundingClientRect(), h = hero.getBoundingClientRect(), v = video.getBoundingClientRect();
     heroY = h.top + scrollY;
@@ -409,6 +434,11 @@ $("rsend").onclick = () => {
     hero.style.setProperty("--sz", Math.round(sz) + "px");
     hero.style.setProperty("--sx", Math.round(sx) + "px");
     start = hz + 8;
+    // the moon: desktop 60% of the sun on the sun's path; phone a small moon in the gap right of "Wake up."
+    const mz = Math.round(wide.matches ? sz * 0.6 : Math.min(118, w * 0.3));
+    hero.style.setProperty("--mz", mz + "px");
+    hero.style.setProperty("--mx", Math.round(wide.matches ? sx + (sz - mz) / 2 : w - mz - 12) + "px");
+    night = wide.matches ? innerHeight * 0.04 + mz * 0.1 : title.offsetTop - mz * 0.45;
     range = Math.max(200, innerHeight * 0.45);
     hero.classList.add("sr"); set();
   };
