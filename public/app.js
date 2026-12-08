@@ -270,27 +270,36 @@ function readAudio(run, text, words, mark) {
   run.raf = requestAnimationFrame(tick);
 }
 
-// Dream counter: shown only once 10+ dreams have been analysed, counts up on load.
-// The Worker injects the real number into the HTML (data-n) so the block is laid out at its final size.
+// Dream counter: shown only once 10+ dreams have been analysed, counts up from 0 when it comes into view
+// (straight away on load if it is on screen, otherwise when scrolled to).
+// The Worker injects the real number into the HTML (data-n). A hidden copy of the final number (::before, data-f)
+// holds the box at its final width, so counting never shifts layout, even before the web font loads.
 // Preview for testing: add ?counter=preview (or ?counter=1234) to the URL.
 (async () => {
   try {
-    const box = $("counter"), el = $("count"), fmt = new Intl.NumberFormat();
+    const box = $("counter"), el = $("count"), fmt = new Intl.NumberFormat("en-US");
     const q = new URLSearchParams(location.search).get("counter");
     let n = q ? (Number(q) || 1234) : Number(box.dataset.n);
     if (!q && !(n >= 0)) n = (await (await fetch("/api/count")).json()).count;
     if (!(n >= 10 || q)) return;
-    el.textContent = fmt.format(n); box.hidden = false;
+    const final = fmt.format(n);
+    el.dataset.f = final; el.setAttribute("aria-label", final); el.textContent = final; box.hidden = false;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (document.fonts) await document.fonts.ready;
-    el.style.minWidth = el.getBoundingClientRect().width + "px"; // hold final width while counting
-    const t0 = performance.now(), dur = 1800;
-    const tick = (t) => {
-      const p = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
-      el.textContent = fmt.format(Math.round(n * e));
-      if (p < 1) requestAnimationFrame(tick);
+    el.textContent = "0"; el.classList.add("run");
+    const go = () => {
+      const t0 = performance.now(), dur = 2400;
+      const tick = (t) => {
+        const p = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - p, 4); // ease-out quart
+        el.textContent = fmt.format(Math.round(n * e));
+        if (p < 1) requestAnimationFrame(tick); else box.classList.add("done");
+      };
+      requestAnimationFrame(tick);
     };
-    el.textContent = "0"; el.classList.add("run"); requestAnimationFrame(tick);
+    if (!("IntersectionObserver" in window)) return go();
+    const io = new IntersectionObserver((es) => {
+      if (es.some((x) => x.isIntersecting)) { io.disconnect(); go(); }
+    }, { threshold: 0.6 });
+    io.observe(box);
   } catch {}
 })();
 
