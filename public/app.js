@@ -92,7 +92,7 @@ go.onclick = async () => {
     track("dream_interpreted", { used_voice_input: usedVoice });
     $("result").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (e) { err.textContent = e.message; }
-  go.disabled = false; go.textContent = "Interpret";
+  go.disabled = false; go.textContent = "What does it mean?";
 };
 
 // Read aloud with a word-by-word highlight and equaliser bars on the button.
@@ -100,9 +100,19 @@ go.onclick = async () => {
 // timing per sentence; Android Chrome cuts off long utterances, so text is spoken a sentence at a time.
 if (!("speechSynthesis" in window)) speak.hidden = true;
 const LABEL = "▶ Read aloud";
+// Voices load asynchronously on mobile; pick a local English voice when available.
+let voice = null;
+const pickVoice = () => {
+  const vs = speechSynthesis.getVoices(); if (!vs.length) return;
+  const lang = (navigator.language || "en-US").toLowerCase();
+  const en = vs.filter(v => /^en/i.test(v.lang));
+  voice = en.find(v => v.lang.toLowerCase().replace("_", "-") === lang && v.localService)
+    || en.find(v => v.localService && v.default) || en.find(v => v.localService) || en[0] || vs.find(v => v.default) || vs[0];
+};
+if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.addEventListener?.("voiceschanged", pickVoice); }
 let ra = null; // current read-aloud run
 const stopRead = () => {
-  if (ra) { ra.dead = true; clearTimeout(ra.timer); ra = null; }
+  if (ra) { ra.dead = true; clearTimeout(ra.timer); clearTimeout(ra.watch); ra = null; }
   speechSynthesis.cancel();
   $("text").querySelectorAll(".rw.on").forEach(w => w.classList.remove("on"));
   $("text").classList.remove("reading");
@@ -126,7 +136,10 @@ speak.onclick = () => {
   const run = ra = { dead: false, timer: 0, cur: null };
   const mark = (w) => { if (run.cur) run.cur.el.classList.remove("on"); run.cur = w; if (w) { w.el.classList.add("on"); } };
   const wordAt = (i) => { for (let k = words.length - 1; k >= 0; k--) if (words[k].at <= i) return words[k]; return null; };
-  speechSynthesis.cancel(); // clears a stuck queue on iOS/Android
+  // Only cancel if something is queued: Chrome on Android drops a speak() made right after cancel().
+  if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+  speechSynthesis.resume(); // un-stick a paused engine (Chrome/iOS)
+  if (!voice) pickVoice();
   box.classList.add("reading");
   speak.innerHTML = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>■ Stop';
   speak.classList.add("talking");
@@ -135,6 +148,8 @@ speak.onclick = () => {
     if (ci >= chunks.length) { stopRead(); return; }
     const [a, b] = chunks[ci], cw = words.filter(w => w.at >= a && w.at < b);
     const u = new SpeechSynthesisUtterance(text.slice(a, b));
+    if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = navigator.language || "en-US";
+    u.volume = 1; u.rate = 1; u.pitch = 1;
     let gotBoundary = false;
     u.onboundary = (e) => {
       if (run.dead || (e.name && e.name !== "word")) return;
@@ -142,6 +157,7 @@ speak.onclick = () => {
     };
     u.onstart = () => {
       if (run.dead) return;
+      run.started = true; clearTimeout(run.watch);
       mark(cw[0]);
       // Fallback: about 170 wpm, longer words take longer, small pause after punctuation.
       let k = 0;
@@ -157,6 +173,15 @@ speak.onclick = () => {
     speechSynthesis.speak(u);
   };
   say(0); track("read_aloud_used");
+  // If nothing starts, retry once, then tell the user why it may be silent.
+  run.watch = setTimeout(() => {
+    if (run.dead || run.started) return;
+    speechSynthesis.cancel(); speechSynthesis.resume(); say(0);
+    run.watch = setTimeout(() => {
+      if (run.dead || run.started) return;
+      stopRead(); err.textContent = "No sound? Turn off silent mode, check your volume, then tap Read aloud again.";
+    }, 2500);
+  }, 1500);
 };
 
 // Dream counter: shown only once 10+ dreams have been analysed, counts up on load.
