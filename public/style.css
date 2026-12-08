@@ -20,18 +20,25 @@ h2{font-size:clamp(30px,7vw,46px);line-height:1.04;margin:0 0 18px;text-wrap:bal
 .stat-l{font-weight:700;font-size:clamp(17px,4.6vw,22px);line-height:1.1;text-transform:uppercase;letter-spacing:.04em}
 .stat-l br{display:none}
 @media(min-width:560px){.stat{display:inline-flex;flex-direction:row;align-items:center;gap:18px}.stat-l br{display:inline}.stat-l{height:2.2em}}
-/* sun sits behind the headline and rises on load: absolute (no layout shift), clipped at its horizon, tonal stripes so cream text keeps >=3:1 contrast. Reduced motion: shown fully risen. */
+/* scroll sunrise: the sun's base starts at the bottom of the demo video and rises with scroll until it fills the area behind the headline. JS adds .sr to .hero and sets --hz (hero top to video bottom, px), --rise (video bottom to headline bottom, px) and --p (0..1). Absolute + clipped, so no layout shift. Reduced motion: --p is 1 (fully risen) and nothing spins. */
 .top{overflow-x:clip}
 .nav,.px .top>.w.nav{position:relative;z-index:2}
-.hh{position:relative;isolation:isolate}
-#title{position:relative}
-.sun{--sw:min(190vw,900px);--rw:18px;position:absolute;z-index:-1;left:50%;bottom:-.1em;width:var(--sw);margin-left:calc(var(--sw)/-2);aspect-ratio:2/1;pointer-events:none;overflow:hidden}
-/* six concentric rings, each its own colour (all >=3.5:1 against cream text), outer first. Each rises in turn, spins opposite to its neighbours, and breathes on its own beat. */
-.sun i{--f:calc(1 - var(--k)/6);position:absolute;left:50%;bottom:calc(var(--f)*-100%);width:calc(var(--f)*100% - 2px);margin-left:calc(var(--f)*-50% + 1px);aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(#1a0f0a2e 0 4deg,transparent 4deg 15deg),var(--rc);border:3px solid #1a0f0a59;animation:ringup 1.3s calc(.15s + var(--k)*.16s) cubic-bezier(.2,.8,.2,1.15) both,breathe calc(5s + var(--k)*.9s) calc(1.6s + var(--k)*.16s) ease-in-out infinite alternate,spin 70s linear infinite}
+.hero{position:relative;isolation:isolate}
+.hh{position:relative}
+#title{position:relative;-webkit-text-stroke:.14em var(--i);paint-order:stroke fill;text-shadow:.05em .05em 0 var(--i)}
+.tag{position:relative}.tag span{background:var(--c);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:1px 6px;border-radius:3px;line-height:1.75}
+.sun{--sw:min(190vw,900px);display:none;position:absolute;z-index:-1;left:50%;top:0;width:var(--sw);margin-left:calc(var(--sw)/-2);height:var(--hz,0px);overflow:hidden;pointer-events:none}
+.sr .sun{display:block}
+.disc{position:absolute;left:0;bottom:0;width:100%;aspect-ratio:2/1;overflow:hidden;transform:translate3d(0,calc(var(--p,1)*var(--rise,0px)*-1),0);will-change:transform}
+/* six concentric rings, outer first, each flat and two-tone (alternating segments, no stripes, borders or shading); neighbours spin in opposite directions */
+.sun i{--f:calc(1 - var(--k)/6);--n:15deg;position:absolute;left:50%;bottom:calc(var(--f)*-100%);width:calc(var(--f)*100%);margin-left:calc(var(--f)*-50%);aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(var(--a) 0 var(--n),var(--b) 0 calc(var(--n)*2));animation:spin calc(50s + var(--k)*8s) linear infinite}
 .sun i:nth-child(even){--d:-1}
-.sun i:nth-child(1){--rc:#1f6b66}.sun i:nth-child(2){--rc:#c2305a}.sun i:nth-child(3){--rc:#8a3b12}.sun i:nth-child(4){--rc:#d9541e}.sun i:nth-child(5){--rc:#b8301f}.sun i:nth-child(6){--rc:#c76a00}
-@keyframes ringup{from{translate:0 50%;scale:.7;opacity:0}40%{opacity:1}}
-@keyframes breathe{to{scale:1.025}}
+.sun i:nth-child(1){--a:#1f6b66;--b:#ffb627;--n:10deg}
+.sun i:nth-child(2){--a:#1a0f0a;--b:#e8452c;--n:12deg}
+.sun i:nth-child(3){--a:#fff4e0;--b:#c2305a;--n:15deg}
+.sun i:nth-child(4){--a:#ffb627;--b:#1a0f0a;--n:18deg}
+.sun i:nth-child(5){--a:#e8452c;--b:#1f6b66;--n:22.5deg}
+.sun i:nth-child(6){--a:#1a0f0a;--b:#ffb627;--n:30deg}
 @keyframes spin{to{rotate:calc(var(--d,1)*360deg)}}
 .box{background:var(--c);border:3px solid var(--i);border-radius:6px;padding:16px;box-shadow:8px 8px 0 var(--i);position:relative}
 .res{margin-top:28px}
@@ -76,7 +83,7 @@ input[type=range]{width:100%;accent-color:var(--t);height:32px}
 .band{background:var(--c);padding-bottom:20px}
 section{padding-top:48px}
 .g{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:760px){.g{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{max-width:1040px}.sun{--sw:min(150vw,1700px);--rw:26px}}
+@media(min-width:760px){.g{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{max-width:1040px}.sun{--sw:min(150vw,1100px)}}
 .stp{border:3px solid var(--i);border-radius:6px;padding:18px;background:#fff}
 .stp b{display:block;font-family:'Young Serif',serif;font-weight:400;font-size:22px;color:var(--t)}
 .themes{display:flex;flex-wrap:wrap;gap:8px}
@@ -135,5 +142,4 @@ footer a{color:inherit}
 .px .c2{width:150px;right:-40px;top:780px;transform:translate3d(0,calc(var(--y,0px)*.25),0)}
 .px .c3{width:240px;right:-90px;top:1120px;transform:translate3d(0,calc(var(--y,0px)*.1),0)}
 .px .c4{width:170px;left:-50px;top:1240px;transform:translate3d(0,calc(var(--y,0px)*.15),0)}
-.px .sun i{transform:translate3d(0,calc(var(--sp,0)*(10% + var(--k)*9%)),0);will-change:transform}
 }
