@@ -20,12 +20,14 @@ h2{font-size:clamp(30px,7vw,46px);line-height:1.04;margin:0 0 18px;text-wrap:bal
 .stat-l{font-weight:700;font-size:clamp(17px,4.6vw,22px);line-height:1.1;text-transform:uppercase;letter-spacing:.04em}
 .stat-l br{display:none}
 @media(min-width:560px){.stat{display:inline-flex;flex-direction:row;align-items:center;gap:18px}.stat-l br{display:inline}.stat-l{height:2.2em}}
-/* sun sits behind the headline: absolute (no layout shift), tonal stripes so cream text keeps >=3:1 contrast */
+/* sun sits behind the headline and rises on load: absolute (no layout shift), clipped at its horizon, tonal stripes so cream text keeps >=3:1 contrast. Reduced motion: shown fully risen. */
+.top{overflow-x:clip}
 .nav,.px .top>.w.nav{position:relative;z-index:2}
 .hh{position:relative;isolation:isolate}
 #title{position:relative}
-.sun{--sw:min(150vw,640px);position:absolute;z-index:-1;left:50%;bottom:-.1em;width:var(--sw);margin-left:calc(var(--sw)/-2);aspect-ratio:2/1;pointer-events:none;border-radius:999px 999px 0 0;border:4px solid #1a0f0a40;border-bottom:0;background:repeating-radial-gradient(circle at 50% 100%,#ed5c2c 0 18px,#d3402a 18px 36px,var(--t) 36px 54px);animation:rise 4s ease-out both}
-@keyframes rise{from{transform:translateY(40px);opacity:.3}}
+.sun{--sw:min(190vw,900px);--rw:18px;position:absolute;z-index:-1;left:50%;bottom:-.1em;width:var(--sw);margin-left:calc(var(--sw)/-2);aspect-ratio:2/1;pointer-events:none;overflow:hidden}
+.sun::before{content:"";position:absolute;left:1px;top:1px;width:calc(100% - 2px);height:200%;border-radius:50%;border:4px solid #1a0f0a40;background:repeating-radial-gradient(circle at 50% 50%,#ed5c2c 0 var(--rw),#d3402a var(--rw) calc(var(--rw)*2),var(--t) calc(var(--rw)*2) calc(var(--rw)*3));animation:rise 2.6s .15s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{translate:0 52%;rotate:25deg}}
 .box{background:var(--c);border:3px solid var(--i);border-radius:6px;padding:16px;box-shadow:8px 8px 0 var(--i);position:relative}
 .res{margin-top:28px}
 .res h2{font-size:26px;margin-bottom:8px}
@@ -69,7 +71,7 @@ input[type=range]{width:100%;accent-color:var(--t);height:32px}
 .band{background:var(--c);padding-bottom:20px}
 section{padding-top:48px}
 .g{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:760px){.g{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{max-width:1040px}.sun{--sw:min(96vw,980px)}}
+@media(min-width:760px){.g{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{max-width:1040px}.sun{--sw:min(150vw,1700px);--rw:26px}}
 .stp{border:3px solid var(--i);border-radius:6px;padding:18px;background:#fff}
 .stp b{display:block;font-family:'Young Serif',serif;font-weight:400;font-size:22px;color:var(--t)}
 .themes{display:flex;flex-wrap:wrap;gap:8px}
@@ -115,7 +117,7 @@ footer a{color:inherit}
 @keyframes pulse{50%{opacity:.6}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 
-/* desktop parallax sunrise: JS adds .px and sets --sp (scroll progress 0..1: sun turns and sinks behind the headline) and --y (scrollY px). Mobile and reduced motion keep the static sun. */
+/* desktop parallax sunrise: JS adds .px and sets --sp (scroll progress 0..1: sun turns and sinks behind the headline) and --y (scrollY px). Mobile and reduced motion skip the scroll effect. */
 .sky{display:none}
 @media(min-width:960px) and (prefers-reduced-motion:no-preference){
 .px .top{position:relative;isolation:isolate;overflow:clip}
@@ -128,6 +130,5 @@ footer a{color:inherit}
 .px .c2{width:150px;right:-40px;top:780px;transform:translate3d(0,calc(var(--y,0px)*.25),0)}
 .px .c3{width:240px;right:-90px;top:1120px;transform:translate3d(0,calc(var(--y,0px)*.1),0)}
 .px .c4{width:170px;left:-50px;top:1240px;transform:translate3d(0,calc(var(--y,0px)*.15),0)}
-.px .sun{border:0;border-radius:0;background:none;overflow:hidden}
-.px .sun::before{content:"";position:absolute;left:1px;top:1px;width:calc(100% - 2px);height:200%;border-radius:50%;border:4px solid #1a0f0a40;background:repeating-conic-gradient(from 0deg at 50% 50%,#1a0f0a14 0 4deg,transparent 4deg 22.5deg),repeating-radial-gradient(circle at 50% 50%,#ed5c2c 0 18px,#d3402a 18px 36px,var(--t) 36px 54px);transform:translate3d(0,calc(var(--sp,0)*35%),0) rotate(calc(var(--sp,0)*-160deg));will-change:transform}
+.px .sun::before{background:repeating-conic-gradient(from 0deg at 50% 50%,#1a0f0a14 0 4deg,transparent 4deg 22.5deg),repeating-radial-gradient(circle at 50% 50%,#ed5c2c 0 var(--rw),#d3402a var(--rw) calc(var(--rw)*2),var(--t) calc(var(--rw)*2) calc(var(--rw)*3));transform:translate3d(0,calc(var(--sp,0)*35%),0) rotate(calc(var(--sp,0)*-160deg));will-change:transform,translate}
 }
