@@ -20,7 +20,7 @@ h2{font-size:clamp(30px,7vw,46px);line-height:1.04;margin:0 0 18px;text-wrap:bal
 .stat-l{font-weight:700;font-size:clamp(17px,4.6vw,22px);line-height:1.1;text-transform:uppercase;letter-spacing:.04em}
 .stat-l br{display:none}
 @media(min-width:560px){.stat{display:inline-flex;flex-direction:row;align-items:center;gap:18px}.stat-l br{display:inline}.stat-l{height:2.2em}}
-/* scroll sunrise: a full sun sits half below a fixed horizon at the bottom of the demo video and rises with scroll until its whole disc sits above the horizon, behind the headline. JS adds .sr to .hero and sets --hz (hero top to video bottom, px), --gh (ground height, px) and --p (0..1). Absolute + clipped, so no layout shift. Reduced motion: --p is 1 (fully risen) and nothing spins. */
+/* scroll sunrise: a half sun (only the disc above the horizon shows) pops up from behind a fixed horizon at the middle of the demo video as you scroll. JS adds .sr to .hero and sets --hz (hero top to horizon, px), --p (0..1, eased) and the sun's --sw so the risen half covers the headline. Absolute + clipped, so no layout shift. Reduced motion: shown risen, nothing spins. */
 .top{overflow-x:clip}
 .nav,.px .top>.w.nav{position:relative;z-index:2}
 .hero{position:relative;isolation:isolate}
@@ -29,10 +29,11 @@ h2{font-size:clamp(30px,7vw,46px);line-height:1.04;margin:0 0 18px;text-wrap:bal
 .tag{position:relative}.tag span{background:var(--c);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:1px 6px;border-radius:3px;line-height:1.75}
 .sun{--sw:min(190vw,900px);display:none;position:absolute;z-index:-1;left:50%;top:0;width:var(--sw);margin-left:calc(var(--sw)/-2);height:var(--hz,0px);overflow:hidden;pointer-events:none}
 .sr .sun{display:block}
-.disc{position:absolute;left:0;top:calc(var(--hz,0px) - var(--sw)/2);width:100%;aspect-ratio:1;transform:translate3d(0,calc(var(--p,1)*var(--sw)/-2),0);will-change:transform}
-/* fixed horizon: a solid ink ground from the video's base down past its caption. It never moves; the sun rises from behind it. */
-.ground{display:none;position:absolute;z-index:-1;left:50%;top:var(--hz,0px);width:100vw;margin-left:-50vw;height:var(--gh,40px);background:var(--i)}
-.sr .ground{display:block}.sr .demo figcaption{color:var(--c);position:relative}
+.disc{position:absolute;left:0;top:calc(var(--hz,0px) - var(--sw)/2);width:100%;aspect-ratio:1;transform:translate3d(0,calc((1 - var(--p,1))*var(--sw)/2),0);will-change:transform}
+/* fixed horizon: a solid ink bar across the page at the middle of the demo video. It never moves; the half sun pops up from behind it. */
+.ground{display:none;position:absolute;z-index:-1;left:50%;top:var(--hz,0px);width:100vw;margin-left:-50vw;height:28px;background:var(--i)}
+.sr .ground{display:block}
+@media(min-width:760px){.ground{height:36px}}
 /* twelve concentric rings, outer first, each half the old thickness. Each ring is one flat colour, orange, white or yellow only; rings alternate between full solid bands and bands broken once (over 90% filled, one gap showing the sky) so the spin is visible. Neighbours spin in opposite directions. --h is the ring's hole as a share of its radius (the next ring in, plus a small gap). */
 .sun i{--f:calc(1 - var(--k)/12);--h:calc((11 - var(--k))/(12 - var(--k)));position:absolute;left:50%;top:50%;width:calc(var(--f)*100%);margin:calc(var(--f)*-50%) 0 0 calc(var(--f)*-50%);aspect-ratio:1;border-radius:50%;background:var(--g);-webkit-mask:radial-gradient(closest-side,transparent calc(var(--h)*100% + 1.6%),#000 calc(var(--h)*100% + 1.8%));mask:radial-gradient(closest-side,transparent calc(var(--h)*100% + 1.6%),#000 calc(var(--h)*100% + 1.8%));animation:spin calc(24s + var(--k)*4s) linear infinite}
 .sun i:nth-child(even){--d:-1}
