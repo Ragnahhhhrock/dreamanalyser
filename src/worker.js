@@ -1,4 +1,4 @@
-// Dream Analyser Worker: POST /api/interpret { dream: string } -> { analysis: string }
+// Dream Analyser Worker: POST /api/interpret { dream: string, stream?: true } -> { analysis } or streamed plain text
 // Secret: ANTHROPIC_API_KEY (wrangler secret put ANTHROPIC_API_KEY)
 //        POST /api/transcribe <audio bytes> -> { text } (Workers AI binding AI)
 //        GET  /api/tts?t=<text> -> audio/mpeg (Workers AI Deepgram Aura; used for read aloud on iOS)
@@ -93,6 +93,34 @@ async function home(request, env) {
     .transform(page);
 }
 
+// Streaming: turn Anthropic's SSE into plain text deltas so the page can show real progress.
+// A failure mid-stream appends ERR_MARK so the page can tell a cut-off answer from a finished one.
+const ERR_MARK = "\u0000ERR";
+function streamText(res, onDone) {
+  const dec = new TextDecoder(), enc = new TextEncoder();
+  let buf = "", got = false, ended = false;
+  const ts = new TransformStream({
+    transform(chunk, ctl) {
+      buf += dec.decode(chunk, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (!line.startsWith("data:")) continue;
+        let ev; try { ev = JSON.parse(line.slice(5)); } catch { continue; }
+        if (ev.type === "content_block_delta" && ev.delta && ev.delta.type === "text_delta") { got = true; ctl.enqueue(enc.encode(ev.delta.text)); }
+        else if (ev.type === "message_stop") ended = true;
+        else if (ev.type === "error") ctl.enqueue(enc.encode(ERR_MARK));
+      }
+    },
+    flush(ctl) {
+      if (got && ended) onDone(); else ctl.enqueue(enc.encode(ERR_MARK));
+    },
+  });
+  return new Response(res.body.pipeThrough(ts), {
+    headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" },
+  });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -114,9 +142,9 @@ export default {
     recent.push(now);
     hits.set(ip, recent);
 
-    let dream;
+    let dream, stream;
     try {
-      ({ dream } = await request.json());
+      ({ dream, stream } = await request.json());
     } catch {
       return json({ error: "Invalid request" }, 400);
     }
@@ -134,11 +162,13 @@ export default {
       body: JSON.stringify({
         model: MODEL,
         max_tokens: 700,
+        stream: !!stream,
         system: SYSTEM,
         messages: [{ role: "user", content: `<dream>\n${dream}\n</dream>` }],
       }),
     });
     if (!res.ok) return json({ error: "The interpreter is unavailable right now. Please try again." }, 502);
+    if (stream) return streamText(res, () => ctx.waitUntil(counter(env).fetch("https://do/inc")));
     const data = await res.json();
     const analysis = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
     if (analysis) ctx.waitUntil(counter(env).fetch("https://do/inc"));

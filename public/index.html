@@ -48,9 +48,9 @@
 <textarea id="dream" rows="5" maxlength="4000" placeholder="I was swimming in my grandmother's kitchen..." aria-label="Your dream"></textarea>
 <div class="row">
 <button id="mic" class="rec" type="button" aria-label="Start recording your dream" aria-pressed="false" title="Record your dream"><i class="r" aria-hidden="true"></i><i class="r" aria-hidden="true"></i><i class="r" aria-hidden="true"></i><span class="face" aria-hidden="true"></span></button>
-<button id="go" class="primary">What does it mean?</button>
+<button id="go" class="primary"><span class="bar" aria-hidden="true"></span><span class="spin" aria-hidden="true"></span><span id="golabel">What does it mean?</span></button>
 </div>
-<p id="err" role="alert"></p>
+<div class="msg"><p id="err" role="alert"></p><p id="note" aria-live="polite"></p></div>
 </div>
 <section id="result" class="box res" hidden>
 <h2>What it may mean</h2>

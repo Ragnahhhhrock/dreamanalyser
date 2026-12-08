@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const track = (name, params) => { try { window.gtag && gtag("event", name, params || {}); } catch {} };
-const dream = $("dream"), err = $("err"), go = $("go"), mic = $("mic"), speak = $("speak");
+const dream = $("dream"), err = $("err"), note = $("note"), go = $("go"), mic = $("mic"), speak = $("speak");
 
 // Voice input
 // Desktop/Android: live browser speech recognition. iOS (every iOS browser is WebKit, and
@@ -43,12 +43,12 @@ async function startRec() {
   chunks = []; mr = new MediaRecorder(stream);
   mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
   mr.onstop = transcribe;
-  mr.start(); setOn(true); err.textContent = "Recording... tap the red button again to stop.";
+  mr.start(); setOn(true); err.textContent = ""; note.textContent = "Recording... tap the red button again to stop.";
   stopTimer = setTimeout(stopRec, 120000);
   track("voice_input_used", { mode: "rec" });
 }
 function stopRec() {
-  clearTimeout(stopTimer);
+  clearTimeout(stopTimer); if (note.textContent.startsWith("Recording")) note.textContent = "";
   if (mr && mr.state !== "inactive") mr.stop();
   if (stream) stream.getTracks().forEach((t) => t.stop());
 }
@@ -57,18 +57,18 @@ async function transcribe() {
   setOn(false);
   const blob = new Blob(chunks, { type: (mr && mr.mimeType) || "audio/mp4" });
   if (blob.size < 1000) { err.textContent = ""; return; }
-  err.textContent = "Transcribing..."; mic.disabled = true;
+  err.textContent = ""; note.textContent = "Turning your voice into text. This takes a few seconds."; mic.disabled = true; go.disabled = true;
   try {
     const r = await fetch("/api/transcribe", { method: "POST", headers: { "content-type": blob.type }, body: blob });
     const d = await r.json();
     if (!r.ok) throw new Error(d.error);
     if (!d.text) throw new Error("I couldn't hear anything. Try again, or type your dream.");
-    usedVoice = true; addText(d.text); err.textContent = "";
+    usedVoice = true; addText(d.text); err.textContent = ""; note.textContent = "";
   } catch (e) {
     track("voice_input_error", { error: "transcribe_failed", mode: "rec" });
-    err.textContent = (e && e.message) || DICTATE;
+    note.textContent = ""; err.textContent = (e && e.message) || DICTATE;
   }
-  mic.disabled = false;
+  mic.disabled = false; go.disabled = false;
 }
 
 if (!mode) mic.hidden = true;
@@ -78,21 +78,74 @@ mic.onclick = () => {
   mode === "rec" ? startRec() : startSR();
 };
 
-// Interpret
+// Interpret, with a progress state on the button so people know what is happening and how long it takes.
+// The answer streams from the Worker, so the bar follows real progress (characters received against a
+// typical ~1,600 character answer), with a slow time-based creep so it never stalls, capped at 95% until done.
+const golabel = $("golabel");
+const GO = "What does it mean?", TYPICAL = 12, EXPECT = 1600, ERR_MARK = "\u0000ERR";
+const STAGES = [[0, "Reading your dream"], [0.22, "Looking for symbols"], [0.5, "Finding the meaning"], [0.78, "Writing it up"]];
+const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+let prog = null;
+function progStart() {
+  const t0 = performance.now(), st = { p: 0, chars: 0, stage: -1, slow: false, t0 };
+  prog = st;
+  go.disabled = true; go.classList.remove("done"); go.classList.add("busy"); go.setAttribute("aria-busy", "true");
+  note.textContent = `This usually takes about ${TYPICAL} seconds.`;
+  const tick = () => {
+    if (prog !== st) return;
+    const s = (performance.now() - t0) / 1000;
+    const time = 0.6 * (1 - Math.exp(-s / 14)); // creeps toward 60% if nothing arrives
+    const real = st.chars ? 0.15 + 0.8 * Math.min(1, st.chars / EXPECT) : 0;
+    st.p = Math.min(0.95, Math.max(st.p, time, real));
+    go.style.setProperty("--pr", st.p.toFixed(3));
+    let k = 0; while (k < STAGES.length - 1 && st.p >= STAGES[k + 1][0]) k++;
+    if (k !== st.stage) { st.stage = k; golabel.textContent = STAGES[k][1] + "…"; }
+    if (!st.slow && s > TYPICAL * 2) { st.slow = true; note.textContent = "Still working. Longer dreams can take a little more time."; }
+    st.timer = setTimeout(tick, still() ? 1000 : 250);
+  };
+  tick();
+}
+function progEnd(ok) {
+  const st = prog; prog = null; if (st) clearTimeout(st.timer);
+  go.classList.remove("busy"); go.removeAttribute("aria-busy");
+  if (ok) { go.classList.add("done"); go.style.setProperty("--pr", 1); track("interpret_time", { seconds: Math.round((performance.now() - st.t0) / 1000) }); }
+  else go.style.setProperty("--pr", 0);
+  note.textContent = ok ? "Done. Your interpretation is below." : "";
+  golabel.textContent = GO; go.disabled = false;
+  if (ok) setTimeout(() => { go.classList.remove("done"); go.style.setProperty("--pr", 0); if (note.textContent.startsWith("Done")) note.textContent = ""; }, 4000);
+}
+
 go.onclick = async () => {
   err.textContent = ""; stopRead();
   if (listening) mode === "rec" ? stopRec() : rec && rec.stop();
-  go.disabled = true; go.textContent = "Interpreting...";
+  progStart();
+  const ac = new AbortController(), kill = setTimeout(() => ac.abort(), 90000);
   try {
-    const r = await fetch("/api/interpret", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ dream: dream.value }) });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.error || "Something went wrong.");
-    $("text").textContent = d.analysis; $("result").hidden = false;
+    const r = await fetch("/api/interpret", { method: "POST", signal: ac.signal, headers: { "content-type": "application/json" }, body: JSON.stringify({ dream: dream.value, stream: true }) });
+    let text = "";
+    if ((r.headers.get("content-type") || "").includes("application/json")) {
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Something went wrong.");
+      text = d.analysis || "";
+    } else if (r.body && r.body.getReader) {
+      const rd = r.body.getReader(), dec = new TextDecoder();
+      for (;;) {
+        const { done, value } = await rd.read(); if (done) break;
+        text += dec.decode(value, { stream: true }); if (prog) prog.chars = text.length;
+      }
+    } else text = await r.text();
+    if (!r.ok || text.includes(ERR_MARK) || !text.trim()) throw new Error("The interpreter stopped part way. Please try again.");
+    $("text").textContent = text.trim(); $("result").hidden = false;
     $("rthanks").hidden = true; $("rsend").hidden = false; $("rating").value = 5; $("rv").textContent = 5;
+    progEnd(true);
     track("dream_interpreted", { used_voice_input: usedVoice });
-    $("result").scrollIntoView({ behavior: "smooth", block: "start" });
-  } catch (e) { err.textContent = e.message; }
-  go.disabled = false; go.textContent = "What does it mean?";
+    $("result").scrollIntoView({ behavior: still() ? "auto" : "smooth", block: "start" });
+  } catch (e) {
+    progEnd(false);
+    err.textContent = e.name === "AbortError" ? "This is taking much longer than usual. Please try again in a moment."
+      : e instanceof TypeError ? "Couldn't reach the interpreter. Check your connection and try again." : e.message;
+  }
+  clearTimeout(kill);
 };
 
 // Read aloud with a word-by-word highlight and equaliser bars on the button.
@@ -120,6 +173,7 @@ const stopRead = () => {
   $("text").querySelectorAll(".rw.on").forEach(w => w.classList.remove("on"));
   $("text").classList.remove("reading");
   speak.classList.remove("talking"); speak.textContent = LABEL;
+  if (note.textContent.startsWith("Preparing")) note.textContent = "";
 };
 speak.onclick = () => {
   if (ra) { stopRead(); return; }
@@ -207,6 +261,8 @@ function readAudio(run, text, words, mark) {
     }
     run.raf = requestAnimationFrame(tick);
   };
+  if (aud.readyState < 3) { speak.innerHTML = '<span class="spin" aria-hidden="true"></span>Preparing audio…'; note.textContent = "Preparing audio. This takes a few seconds."; }
+  aud.onplaying = () => { if (run.dead) return; speak.innerHTML = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>■ Stop'; if (note.textContent.startsWith("Preparing")) note.textContent = ""; };
   aud.onended = () => { if (!run.dead) stopRead(); };
   aud.onerror = () => { if (run.dead) return; stopRead(); aud.removeAttribute("src"); delete aud.dataset.src; err.textContent = "Read aloud couldn't load. Please try again."; };
   const p = aud.play();
