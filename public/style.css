@@ -26,8 +26,13 @@ h2{font-size:clamp(30px,7vw,46px);line-height:1.04;margin:0 0 18px;text-wrap:bal
 .hh{position:relative;isolation:isolate}
 #title{position:relative}
 .sun{--sw:min(190vw,900px);--rw:18px;position:absolute;z-index:-1;left:50%;bottom:-.1em;width:var(--sw);margin-left:calc(var(--sw)/-2);aspect-ratio:2/1;pointer-events:none;overflow:hidden}
-.sun::before{content:"";position:absolute;left:1px;top:1px;width:calc(100% - 2px);height:200%;border-radius:50%;border:4px solid #1a0f0a40;background:repeating-radial-gradient(circle at 50% 50%,#ed5c2c 0 var(--rw),#d3402a var(--rw) calc(var(--rw)*2),var(--t) calc(var(--rw)*2) calc(var(--rw)*3));animation:rise 2.6s .15s cubic-bezier(.2,.7,.2,1) both}
-@keyframes rise{from{translate:0 52%;rotate:25deg}}
+/* six concentric rings, each its own colour (all >=3.5:1 against cream text), outer first. Each rises in turn, spins opposite to its neighbours, and breathes on its own beat. */
+.sun i{--f:calc(1 - var(--k)/6);position:absolute;left:50%;bottom:calc(var(--f)*-100%);width:calc(var(--f)*100% - 2px);margin-left:calc(var(--f)*-50% + 1px);aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(#1a0f0a2e 0 4deg,transparent 4deg 15deg),var(--rc);border:3px solid #1a0f0a59;animation:ringup 1.3s calc(.15s + var(--k)*.16s) cubic-bezier(.2,.8,.2,1.15) both,breathe calc(5s + var(--k)*.9s) calc(1.6s + var(--k)*.16s) ease-in-out infinite alternate,spin 70s linear infinite}
+.sun i:nth-child(even){--d:-1}
+.sun i:nth-child(1){--rc:#1f6b66}.sun i:nth-child(2){--rc:#c2305a}.sun i:nth-child(3){--rc:#8a3b12}.sun i:nth-child(4){--rc:#d9541e}.sun i:nth-child(5){--rc:#b8301f}.sun i:nth-child(6){--rc:#c76a00}
+@keyframes ringup{from{translate:0 50%;scale:.7;opacity:0}40%{opacity:1}}
+@keyframes breathe{to{scale:1.025}}
+@keyframes spin{to{rotate:calc(var(--d,1)*360deg)}}
 .box{background:var(--c);border:3px solid var(--i);border-radius:6px;padding:16px;box-shadow:8px 8px 0 var(--i);position:relative}
 .res{margin-top:28px}
 .res h2{font-size:26px;margin-bottom:8px}
@@ -130,5 +135,5 @@ footer a{color:inherit}
 .px .c2{width:150px;right:-40px;top:780px;transform:translate3d(0,calc(var(--y,0px)*.25),0)}
 .px .c3{width:240px;right:-90px;top:1120px;transform:translate3d(0,calc(var(--y,0px)*.1),0)}
 .px .c4{width:170px;left:-50px;top:1240px;transform:translate3d(0,calc(var(--y,0px)*.15),0)}
-.px .sun::before{background:repeating-conic-gradient(from 0deg at 50% 50%,#1a0f0a14 0 4deg,transparent 4deg 22.5deg),repeating-radial-gradient(circle at 50% 50%,#ed5c2c 0 var(--rw),#d3402a var(--rw) calc(var(--rw)*2),var(--t) calc(var(--rw)*2) calc(var(--rw)*3));transform:translate3d(0,calc(var(--sp,0)*35%),0) rotate(calc(var(--sp,0)*-160deg));will-change:transform,translate}
+.px .sun i{transform:translate3d(0,calc(var(--sp,0)*(10% + var(--k)*9%)),0);will-change:transform}
 }
