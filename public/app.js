@@ -296,11 +296,39 @@ $("rsend").onclick = () => {
   document.addEventListener("visibilitychange", () => { if (document.hidden) { timers.forEach(clearTimeout); timers = []; } else show(); });
 })();
 
-// Desktop parallax sunrise: the striped sun behind the headline turns and sinks as you scroll.
+// Scroll sunrise (all widths): the sun's base starts at the bottom of the demo video and rises
+// with scroll until the sun fills the area behind the headline. Reduced motion: shown fully risen.
+(() => {
+  const hero = document.querySelector(".hero"), sun = document.querySelector(".sun");
+  const title = document.getElementById("title"), video = document.querySelector(".demo video");
+  if (!hero || !sun || !title || !video) return;
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  let range = 200, ticking = false;
+  const set = () => {
+    ticking = false;
+    const p = still.matches ? 1 : Math.min(1, Math.max(0, scrollY / range));
+    hero.style.setProperty("--p", p.toFixed(4));
+  };
+  const measure = () => {
+    const h = hero.getBoundingClientRect(), t = title.getBoundingClientRect(), v = video.getBoundingClientRect();
+    const hz = v.bottom - h.top, base = t.bottom - h.top + 8;
+    hero.style.setProperty("--hz", Math.round(hz) + "px");
+    hero.style.setProperty("--rise", Math.max(0, Math.round(hz - base)) + "px");
+    // finish rising while the headline is still on screen
+    range = Math.max(160, t.top + scrollY + t.height * 0.6);
+    hero.classList.add("sr"); set();
+  };
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(set); } }, { passive: true });
+  new ResizeObserver(measure).observe(hero);
+  still.addEventListener("change", set);
+  if (document.fonts) document.fonts.ready.then(measure);
+  measure();
+})();
+
+// Desktop parallax clouds behind the hero.
 (() => {
   const mq = matchMedia("(min-width: 960px) and (prefers-reduced-motion: no-preference)");
-  const root = document.documentElement, sun = document.querySelector(".sun");
-  if (!sun) return;
+  const root = document.documentElement;
   let ticking = false;
   const update = () => {
     ticking = false;
