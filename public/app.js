@@ -98,7 +98,9 @@ go.onclick = async () => {
 // Read aloud with a word-by-word highlight and equaliser bars on the button.
 // Mobile fixes: iOS/Android often never fire "boundary" events, so a timer estimates word
 // timing per sentence; Android Chrome cuts off long utterances, so text is spoken a sentence at a time.
-if (!("speechSynthesis" in window)) speak.hidden = true;
+// iOS (Safari and Chrome, both WebKit) gets server audio played through an <audio> element instead.
+if (!("speechSynthesis" in window) && !IOS) speak.hidden = true;
+const aud = new Audio(); aud.preload = "auto"; aud.setAttribute("playsinline", "");
 const LABEL = "▶ Read aloud";
 // Voices load asynchronously on mobile; pick a local English voice when available.
 let voice = null;
@@ -112,8 +114,9 @@ const pickVoice = () => {
 if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.addEventListener?.("voiceschanged", pickVoice); }
 let ra = null; // current read-aloud run
 const stopRead = () => {
-  if (ra) { ra.dead = true; clearTimeout(ra.timer); clearTimeout(ra.watch); ra = null; }
-  speechSynthesis.cancel();
+  if (ra) { ra.dead = true; clearTimeout(ra.timer); clearTimeout(ra.watch); cancelAnimationFrame(ra.raf); ra = null; }
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  if (!aud.paused) aud.pause();
   $("text").querySelectorAll(".rw.on").forEach(w => w.classList.remove("on"));
   $("text").classList.remove("reading");
   speak.classList.remove("talking"); speak.textContent = LABEL;
@@ -135,6 +138,7 @@ speak.onclick = () => {
   if (!chunks.length) return;
   const run = ra = { dead: false, timer: 0, cur: null };
   const mark = (w) => { if (run.cur) run.cur.el.classList.remove("on"); run.cur = w; if (w) { w.el.classList.add("on"); } };
+  if (IOS) { readAudio(run, text, words, mark); track("read_aloud_used", { engine: "server" }); return; }
   const wordAt = (i) => { for (let k = words.length - 1; k >= 0; k--) if (words[k].at <= i) return words[k]; return null; };
   // Only cancel if something is queued: Chrome on Android drops a speak() made right after cancel().
   if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
@@ -183,6 +187,32 @@ speak.onclick = () => {
     }, 2500);
   }, 1500);
 };
+
+// iOS: src set and play() called synchronously inside the tap, so WebKit allows the sound.
+// <audio> ignores the silent switch. Highlight follows playback time, weighted by word length.
+function readAudio(run, text, words, mark) {
+  $("text").classList.add("reading");
+  speak.innerHTML = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>■ Stop';
+  speak.classList.add("talking");
+  const wt = (w) => w.len + 2 + (/[.!?]$/.test(w.el.textContent) ? 6 : /[,;:]$/.test(w.el.textContent) ? 3 : 0);
+  const total = words.reduce((t, w) => t + wt(w), 0);
+  const url = "/api/tts?t=" + encodeURIComponent(text.slice(0, 3000));
+  if (aud.dataset.src !== url) { aud.src = url; aud.dataset.src = url; } else aud.currentTime = 0;
+  const tick = () => {
+    if (run.dead) return;
+    if (aud.duration > 0 && !aud.paused) {
+      let at = (aud.currentTime / aud.duration) * total, k = 0;
+      while (k < words.length - 1 && (at -= wt(words[k])) > 0) k++;
+      if (run.cur !== words[k]) mark(words[k]);
+    }
+    run.raf = requestAnimationFrame(tick);
+  };
+  aud.onended = () => { if (!run.dead) stopRead(); };
+  aud.onerror = () => { if (run.dead) return; stopRead(); aud.removeAttribute("src"); delete aud.dataset.src; err.textContent = "Read aloud couldn't load. Please try again."; };
+  const p = aud.play();
+  if (p && p.catch) p.catch((e) => { if (run.dead || e.name === "AbortError") return; stopRead(); err.textContent = "Tap Read aloud again to play."; });
+  run.raf = requestAnimationFrame(tick);
+}
 
 // Dream counter: shown only once 10+ dreams have been analysed, counts up on load.
 // The Worker injects the real number into the HTML (data-n) so the block is laid out at its final size.
