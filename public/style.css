@@ -85,7 +85,23 @@ button{font:inherit;cursor:pointer;border:0;min-height:52px;border-radius:14px}
 .eq i:nth-child(3){-webkit-animation-delay:-.6s;animation-delay:-.6s}
 @-webkit-keyframes eq{0%,100%{-webkit-transform:scaleY(.3)}50%{-webkit-transform:scaleY(1)}}
 @keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
-#err{color:#a3180a;margin:8px 0 0;min-height:1em;font-weight:700}
+#err{color:#a3180a;margin:0;font-weight:700}
+/* Progress: the button fills with a saffron bar while a dream is interpreted; the status note shares the error line so nothing shifts */
+.msg{display:grid;margin:8px 0 0;min-height:2.6em}
+.msg>p{grid-area:1/1;margin:0}
+#note{font-size:15px;color:var(--i)}
+#err:not(:empty)~#note{visibility:hidden}
+.primary{overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px}
+.primary .bar{position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--s);transform:scaleX(var(--pr,0));transform-origin:0 50%;transition:transform .45s ease-out;opacity:0;z-index:-1}
+.spin{display:inline-block;width:18px;height:18px;border-radius:50%;border:3px solid rgba(255,244,224,.3);border-top-color:var(--s);animation:spin .9s linear infinite;flex:0 0 auto;vertical-align:-3px;margin-right:8px}
+.primary .spin{display:none;margin:0}
+.ghost .spin{border-color:rgba(26,15,10,.2);border-top-color:var(--t)}
+.primary.busy{opacity:1;cursor:progress}
+.primary.busy .bar{opacity:1}
+.primary.busy .spin{display:block}
+.primary.done .bar{transform:scaleX(1)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.primary .bar{transition:none}.spin{animation:none;border-color:var(--s)}}
 .rate{margin-top:16px;padding-top:12px;border-top:2px dashed var(--i)}
 .rate label{display:block;margin-bottom:8px}
 input[type=range]{width:100%;accent-color:var(--t);height:32px}
