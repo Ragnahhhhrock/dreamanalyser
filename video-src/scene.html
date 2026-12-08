@@ -2,27 +2,35 @@
 <html><head><meta charset="utf-8">
 <link rel="stylesheet" href="fonts.css">
 <style>
-:root{--t:#e8452c;--c:#fff4e0;--i:#1a0f0a;--s:#ffb627}
+:root{--t:#1f6fd1;--c:#fff4e0;--i:#1a0f0a;--s:#ffb627}
 *{box-sizing:border-box}
 html,body{margin:0;width:var(--W,720px);height:720px;overflow:hidden;background:var(--t)}
 #st{position:absolute;inset:0;overflow:hidden;font-family:'Instrument Sans',sans-serif;color:var(--i)}
 .L{position:absolute;inset:0}
 .ser{font-family:'Young Serif',serif}
 .ctr{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.sun{position:absolute;left:50%;width:620px;height:310px;margin-left:-310px;border-radius:999px 999px 0 0;border:6px solid var(--i);border-bottom:0;
- background:repeating-radial-gradient(circle at 50% 100%,var(--c) 0 26px,var(--s) 26px 52px,var(--t) 52px 78px)}
+.sun{position:absolute;left:50%;width:460px;height:460px;margin-left:-230px;border-radius:50%;border:6px solid var(--i);background:var(--s)}
+.cl{position:absolute;aspect-ratio:5/2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80'%3E%3Cpath d='M20 70a18 18 0 0 1 2-35a26 26 0 0 1 44-16a34 34 0 0 1 60 4a22 22 0 0 1 36 14a20 20 0 0 1 22 33z' fill='%231a0f0a' transform='translate(6 6)'/%3E%3Cpath d='M20 70a18 18 0 0 1 2-35a26 26 0 0 1 44-16a34 34 0 0 1 60 4a22 22 0 0 1 36 14a20 20 0 0 1 22 33z' fill='%23fff4e0' stroke='%231a0f0a' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") center bottom/contain no-repeat}
 .box{background:var(--c);border:5px solid var(--i);border-radius:10px;box-shadow:12px 12px 0 var(--i);position:absolute}
 .btn{border-radius:20px;display:flex;align-items:center;justify-content:center;font-weight:700;position:absolute}
 .pill{border:5px solid var(--i);border-radius:999px;padding:18px 34px;font-weight:700}
+.sk{z-index:3}.sk .ser{-webkit-text-stroke:4px var(--i);paint-order:stroke fill;text-shadow:5px 5px 0 var(--i)}
 .grain{position:absolute;inset:0;pointer-events:none;opacity:.07;background-image:radial-gradient(var(--i) 1px,transparent 1.2px);background-size:5px 5px}
 </style></head><body><div id="st"></div>
 <script>
 const W=+(new URLSearchParams(location.search).get('w')||720),X=(W-720)/2;document.documentElement.style.setProperty('--W',W+'px');
-const C={t:'#e8452c',c:'#fff4e0',i:'#1a0f0a',s:'#ffb627'};
+const C={t:'#1f6fd1',c:'#fff4e0',i:'#1a0f0a',s:'#ffb627'};
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const eo=x=>1-Math.pow(1-cl(x),3);           // ease out cubic
 const eb=x=>{x=cl(x);const c1=1.9,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)}; // ease out back
 const pop=(lt,d=.18)=>eb(lt/d);               // 0->1 overshoot
+const SKY=`linear-gradient(#1f6fd1 0 28%,#3a8ae0 0 52%,#5fa5ec 0 74%,#8ec4f6 0)`;
+// sky scene: flat blue bands, drifting clouds, one solid sun rising (r 0..1) behind a cloud bank
+function sky(t,r){
+  const drift=[[.08,330,230,1],[.62,250,190,.8],[.3,420,260,1.2],[.8,380,210,.9]].map(([x,top,w,sp],j)=>{const L=((x*(W+400)+t*40*sp)%(W+400))-300;return `<div class="cl" style="left:${L}px;top:${top}px;width:${w}px"></div>`}).join('');
+  const bank=Array.from({length:Math.ceil(W/170)+2},(_,j)=>`<div class="cl" style="left:${j*170-90}px;bottom:-20px;width:240px"></div>`).join('');
+  return `<div class="L" style="background:${SKY}"></div>${drift}<div class="sun" style="left:${W/2}px;bottom:${-470+380*r}px"></div>${bank}`;
+}
 const stripes=(a,b)=>`repeating-linear-gradient(-45deg,${a} 0 28px,${b} 28px 56px)`;
 
 // slam word helper
@@ -72,9 +80,8 @@ at(3,4,(lt)=>{const w=Math.sin(lt*18)*6*(1-cl(lt));return `<div class="L ctr" st
   ${slam('What does it',lt,{size:84,color:C.i,rot:0})}
   <div style="display:flex;align-items:baseline">${slam('mean',lt,{size:180,color:C.t,delay:.12})}<div class="ser" style="font-size:200px;color:${C.t};transform:rotate(${w*3}deg);opacity:${cl((lt-.3)/.05)}">?</div></div></div>`});
 // 4 logo + sun
-at(4,5.5,(lt)=>{const r=eo(lt/.9);return `<div class="L" style="background:${C.t}">
-  <div class="sun" style="bottom:${-310+300*r}px"></div>
-  <div class="L ctr" style="justify-content:flex-start;padding-top:120px">
+at(4,5.5,(lt)=>{const r=eo(lt/.9);return `<div class="L">${sky(4+lt,r)}
+  <div class="L ctr sk" style="justify-content:flex-start;padding-top:120px">
    ${slam('Dream',lt,{size:150,delay:.25,color:C.c,rot:-2})}${slam('Analyser',lt,{size:120,delay:.5,color:C.i,rot:2})}</div></div>`});
 // 5 step 1
 at(5.5,6,(lt)=>stepCard(1,'Say it',C.s,C.c,'#ffc54d',lt,.5));
@@ -95,10 +102,10 @@ at(8.5,9.5,(lt)=>{const press=lt>.45&&lt<.62?1:0;const z=1.55-.1*eo(lt/.4);
   ${lt>.35&&lt<.85?finger(X+430,500,cl((lt-.45)/.3)):''}
   ${lt>.6?`<div class="L ctr" style="justify-content:flex-start;padding-top:70px">${slam('Tap!',lt-.6,{size:150,color:C.s,rot:-8})}</div>`:''}</div>`});
 // 9 step 2
-at(9.5,10,(lt)=>stepCard(2,'Read it',C.t,C.c,'#f05a3f',lt,.5));
+at(9.5,10,(lt)=>stepCard(2,'Read it',C.t,C.c,'#3a8ae0',lt,.5));
 // 10 loader
 at(10,10.5,(lt)=>{const rays=Array.from({length:12},(_,k)=>`<div style="position:absolute;left:${X+356}px;top:150px;width:8px;height:70px;background:${C.i};border-radius:4px;transform-origin:4px 210px;transform:rotate(${k*30+lt*360}deg)"></div>`).join('');
-  return `<div class="L" style="background:${C.c}">${rays}<div style="position:absolute;left:${X+230}px;top:230px;width:260px;height:260px;border-radius:50%;border:6px solid ${C.i};background:repeating-radial-gradient(circle,${C.s} 0 22px,${C.t} 22px 44px)"></div>
+  return `<div class="L" style="background:${C.c}">${rays}<div style="position:absolute;left:${X+230}px;top:230px;width:260px;height:260px;border-radius:50%;border:6px solid ${C.i};background:${C.s}"></div>
   <div class="ser" style="position:absolute;bottom:40px;width:100%;text-align:center;font-size:48px">Reading your dream...</div></div>`});
 // 11 result
 at(10.5,13,(lt)=>{const y=40*(1-eo(lt/.3));
@@ -134,13 +141,12 @@ at(14.5,17,(lt)=>{const words="Water often stands for your feelings. Warm water 
 at(19,20.5,(lt)=>`<div class="L ctr" style="background:${C.c};gap:14px">
   ${slam('Wake up.',lt,{size:110,color:C.i,rot:-2})}${slam('Write it down.',lt,{size:100,color:C.t,delay:.5,rot:2})}${slam('Work it out.',lt,{size:110,color:C.i,delay:1,rot:-1})}</div>`);
 // 17 end card
-at(20.5,24.01,(lt)=>{const r=eo(lt/1.2);return `<div class="L" style="background:${C.t}">
-  <div class="sun" style="bottom:${-310+310*r}px;transform:scale(${1+.04*lt})"></div>
-  <div class="L ctr" style="justify-content:flex-start;padding-top:90px;gap:10px">
-   ${slam('dreamanalyser',lt,{size:82,color:C.c,rot:0})}${slam('.com',lt,{size:70,color:C.i,delay:.15})}
+at(20.5,24.01,(lt)=>{const r=eo(lt/1.2);return `<div class="L">${sky(20.5+lt,r)}
+  <div class="L ctr sk" style="justify-content:flex-start;padding-top:90px;gap:10px">
+   ${slam('dreamanalyser',lt,{size:82,color:C.c,rot:0})}${slam('.com',lt,{size:70,color:C.c,delay:.15})}
    <div class="pill" style="margin-top:22px;background:${C.i};color:${C.c};font-size:40px;transform:scale(${eb((lt-.5)/.25)})">Try it free</div></div></div>`});
 
-const sideSun=(cx,lt,d)=>`<div style="position:absolute;left:${cx-170}px;bottom:${-170+170*eo((lt-d)/.5)}px;width:340px;height:170px;border-radius:999px 999px 0 0;border:5px solid ${C.i};border-bottom:0;background:repeating-radial-gradient(circle at 50% 100%,${C.c} 0 16px,${C.s} 16px 32px,${C.t} 32px 48px)"></div>`;
+const sideSun=(cx,lt,d)=>`<div style="position:absolute;left:${cx-150}px;bottom:${-300+240*eo((lt-d)/.5)}px;width:300px;height:300px;border-radius:50%;border:5px solid ${C.i};background:${C.s}"></div><div class="cl" style="left:${cx-170}px;bottom:-14px;width:200px"></div><div class="cl" style="left:${cx-30}px;bottom:-24px;width:180px"></div>`;
 const chips=['Falling','Flying','Water','Exams','Teeth','Being chased'];
 function decor(t,lt){
   if(X<=0) return '';
