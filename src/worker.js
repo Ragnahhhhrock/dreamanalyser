@@ -67,36 +67,10 @@ async function tts(request, env) {
   }
 }
 
-// Durable Object (SQLite-backed) holding the global count of dreams analysed.
-export class Counter {
-  constructor(state) { this.state = state; }
-  async fetch(request) {
-    let n = (await this.state.storage.get("n")) || 0;
-    if (new URL(request.url).pathname === "/inc") { n += 1; await this.state.storage.put("n", n); }
-    return new Response(String(n));
-  }
-}
-const counter = (env) => env.COUNTER.get(env.COUNTER.idFromName("global"));
-
-// Home page: inject the live dream count so the big counter renders at its final size (no layout shift).
-// Hidden until 10 dreams have been analysed.
-async function home(request, env) {
-  const page = await env.ASSETS.fetch(request);
-  if (!(page.headers.get("content-type") || "").includes("text/html")) return page;
-  let n = -1;
-  try { n = Number(await (await counter(env).fetch("https://do/get")).text()); } catch {}
-  if (!(n >= 0)) return page;
-  const fmt = new Intl.NumberFormat("en-US").format(n);
-  return new HTMLRewriter()
-    .on("#counter", { element(el) { el.setAttribute("data-n", String(n)); if (n >= 10) el.removeAttribute("hidden"); } })
-    .on("#count", { element(el) { el.setInnerContent(fmt); } })
-    .transform(page);
-}
-
 // Streaming: turn Anthropic's SSE into plain text deltas so the page can show real progress.
 // A failure mid-stream appends ERR_MARK so the page can tell a cut-off answer from a finished one.
 const ERR_MARK = "\u0000ERR";
-function streamText(res, onDone) {
+function streamText(res) {
   const dec = new TextDecoder(), enc = new TextEncoder();
   let buf = "", got = false, ended = false;
   const ts = new TransformStream({
@@ -113,7 +87,7 @@ function streamText(res, onDone) {
       }
     },
     flush(ctl) {
-      if (got && ended) onDone(); else ctl.enqueue(enc.encode(ERR_MARK));
+      if (!(got && ended)) ctl.enqueue(enc.encode(ERR_MARK));
     },
   });
   return new Response(res.body.pipeThrough(ts), {
@@ -125,11 +99,6 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.hostname.startsWith("www.")) { url.hostname = url.hostname.slice(4); return Response.redirect(url.toString(), 301); }
-    if (url.pathname === "/api/count") {
-      const n = Number(await (await counter(env).fetch("https://do/get")).text());
-      return new Response(JSON.stringify({ count: n }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=60" } });
-    }
-    if (url.pathname === "/" || url.pathname === "/index.html") return home(request, env);
     if (url.pathname === "/api/transcribe") return transcribe(request, env);
     if (url.pathname === "/api/tts") return tts(request, env);
     if (url.pathname !== "/api/interpret") return env.ASSETS.fetch(request);
@@ -168,10 +137,9 @@ export default {
       }),
     });
     if (!res.ok) return json({ error: "The interpreter is unavailable right now. Please try again." }, 502);
-    if (stream) return streamText(res, () => ctx.waitUntil(counter(env).fetch("https://do/inc")));
+    if (stream) return streamText(res);
     const data = await res.json();
     const analysis = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
-    if (analysis) ctx.waitUntil(counter(env).fetch("https://do/inc"));
     return json({ analysis });
   },
 };
