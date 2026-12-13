@@ -9,7 +9,7 @@ A daylight travel poster: flat bands of blue sky, cream paper clouds with ink ou
 | `--s1`..`--s4` sky bands | `#1f6fd1` `#3a8ae0` `#5fa5ec` `#8ec4f6` | hero sky, top to horizon |
 | `--c` cream | `#fff4e0` | cards, clouds, content band, logo and h1 on blue |
 | `--i` ink | `#1a0f0a` | text, outlines, primary buttons, shadows |
-| `--s` saffron | `#ffb627` | the sun, counter, theme chips, progress |
+| `--s` saffron | `#ffb627` | the sun, theme chips, progress |
 
 Text is ink on cream; cream (with ink stroke on the h1) on blue. Error text `#a3180a`.
 
@@ -22,9 +22,8 @@ Text is ink on cream; cream (with ink stroke on the h1) on blue. Error text `#a3
 - Cards: 3px ink border, 6px radius, hard offset shadow `8px 8px 0 ink`. No blur, no soft gradients: the sky is hard-edged bands.
 - Buttons: 52px min height, 14px radius; pills are 999px. Touch targets at least 44px.
 - Signature: one solid round saffron sun with an ink outline, rising through drawn cream clouds.
-- Dream counter: saffron ticket card under the tagline, huge Young Serif number, counts up on load. Hidden until 10 dreams; the Worker injects the live count into the HTML so it never shifts layout. Preview with `?counter=preview` or `?counter=1234`.
 - Night to day: the page opens at night (sky bands `#0a1838` `#0f2148` `#152b59` `#1c376b`, deep navy, never purple), with stars, slate clouds (`#4d6496`) and a cream crescent moon. Scrolling blends the bands night to dawn (peach horizon `#ffc58a`) to clear day while the moon sinks into the cloud bank and the sun rises in its place. Reduced motion shows day.
-- Motion: clouds drift on slow loops (back layer behind the sun, front layer and a horizon cloud bank in front); the sun rises with scroll from behind the cloud bank at the middle of the demo video and settles near the top of the screen; the counter counts up. All animation off under `prefers-reduced-motion`.
+- Motion: clouds drift on slow loops (back layer behind the sun, front layer and a horizon cloud bank in front); the sun rises with scroll from behind the cloud bank at the middle of the demo video and settles near the top of the screen. All animation off under `prefers-reduced-motion`.
 
 - Progress: while a dream is interpreted the primary button shows a saffron spinner, a stage label (Reading your dream, Looking for symbols, Finding the meaning, Writing it up) and a 6px saffron bar along its bottom edge driven by the streamed answer. A status line under the buttons (shared with the error line, so no layout shift, aria-live) gives the typical time, a still-working note after 20s, and transcription and read-aloud loading notes.
 
